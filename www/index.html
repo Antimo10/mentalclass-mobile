@@ -13894,6 +13894,9 @@ body.native.mini-on .fab{ bottom:calc(env(safe-area-inset-bottom) + 170px) !impo
 
 
 
+
+
+
 <style id="mc-marea-v4">
 /* =========================================================
    MentalClass · strato v4
@@ -15165,7 +15168,7 @@ body.mini-on .pc-cta{ bottom:calc(env(safe-area-inset-bottom) + 170px); }
           var annFin = pz.annSc || pz.ann, menFin = pz.menSc || pz.men;
           prezzo.style.display = '';
           prezzo.innerHTML = '<div class="ups-pl" role="radiogroup">' +
-            '<button class="on" data-p="annuale" role="radio" aria-checked="true" onclick="mcUpsPiano(this)"><i>−' + Math.round((1 - annFin / (pz.men * 12)) * 100) + '%</i><b>Annuale</b><span>' + euroN(annFin) + '/anno</span><small>7 giorni gratis, poi ' + euroN(annFin) + ' all\'anno</small></button>' +
+            '<button class="on" data-p="annuale" role="radio" aria-checked="true" onclick="mcUpsPiano(this)"><i>−' + Math.round((1 - annFin / (pz.men * 12)) * 100) + '%</i><b>Annuale</b><span>' + euroN(annFin) + '/anno</span><small>' + (provaOk() ? '7 giorni gratis, poi ' + euroN(annFin) + ' all\'anno' : 'Rinnovo annuale, disdici quando vuoi') + '</small></button>' +
             '<button data-p="mensile" role="radio" aria-checked="false" onclick="mcUpsPiano(this)"><b>Mensile</b><span>' + euroN(menFin) + '/mese</span><small>Disdici quando vuoi</small></button></div>' +
             (eWeb() ? '<a class="ups-cod" href="#" onclick="event.preventDefault();mcUpsellChiudi();mcVaiCodice()">Hai un codice sconto?</a>' : '<a class="ups-cod" href="#" onclick="event.preventDefault();mcUpsellChiudi();mcRiscattaApple()">Hai un codice promozionale?</a>');
         }
@@ -15203,8 +15206,9 @@ body.mini-on .pc-cta{ bottom:calc(env(safe-area-inset-bottom) + 170px); }
   /* il pulsante dice sempre quanto si paga */
   function testoCta(piano){
     var pz = prezzi(); if(!pz.ann || !pz.men) return piano === 'annuale' ? 'Inizia la prova gratuita' : 'Abbonati al mensile';
-    return piano === 'annuale' ? 'Prova gratis, poi ' + euroN(pz.annSc || pz.ann) + '/anno' : 'Abbonati a ' + euroN(pz.menSc || pz.men) + '/mese';
+    return piano === 'annuale' ? (provaOk() ? 'Prova gratis, poi ' : 'Abbonati a ') + euroN(pz.annSc || pz.ann) + '/anno' : 'Abbonati a ' + euroN(pz.menSc || pz.men) + '/mese';
   }
+  function provaOk(){ return window._mcProva !== false; }
   window.mcVaiCodice = function(){
     goScreen('plan');
     setTimeout(function(){ var i = document.getElementById('cod-promo-input'); if(i){ try{ i.scrollIntoView({ behavior:'smooth', block:'center' }); }catch(e){} i.focus(); } }, 450);
@@ -15428,6 +15432,13 @@ body.mini-on .pc-cta{ bottom:calc(env(safe-area-inset-bottom) + 170px); }
     if(!a){ var ps = $('#plan-annual-ps'); if(!ps) return; ps.insertAdjacentHTML('afterend', '<div class="mc-anc"></div>'); a = $('.mc-anc', hi); }
     a.innerHTML = '<span class="ma-x">Con il mensile: <s>' + euroN(p.men * 12) + '/anno</s></span>' +
       '<span class="ma-y">Solo <b>' + euroN(fin / 365) + '</b> al giorno · risparmi <b>' + euroN(p.men * 12 - fin) + '</b></span>';
+    if(!provaOk()){
+      var tl = $('.mc-tl', hi); if(tl) tl.remove();
+      $$('.ft, li', hi).forEach(function(x){ if(/prova gratuita/i.test(x.textContent)) x.style.display = 'none'; });
+      var bt = $('#plan-btn-annuale', hi);
+      if(bt && !bt.disabled && /prova/i.test(bt.textContent)) bt.textContent = 'Abbonati a ' + euroN(fin) + '/anno';
+      return;
+    }
     if(!$('.mc-tl', hi)){
       var btn = $('#plan-btn-annuale', hi);
       if(btn) btn.insertAdjacentHTML('beforebegin', '<ol class="mc-tl" aria-label="Come funziona la prova">' +
@@ -15507,6 +15518,15 @@ body.mini-on .pc-cta{ bottom:calc(env(safe-area-inset-bottom) + 170px); }
         });
         var ann = pk && pk.annuale && pk.annuale.product, ps = document.getElementById('plan-annual-ps');
         if(ann && ps && ann.price > 0) ps.textContent = 'Equivale a circa ' + euroN(ann.price / 12) + ' al mese';
+        /* la prova gratuita si promette solo a chi puo' davvero averla (chi l'ha gia' usata paga subito) */
+        try{
+          var PP = window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.Purchases;
+          if(ann && PP && PP.checkTrialOrIntroductoryPriceEligibility){
+            var el = await PP.checkTrialOrIntroductoryPriceEligibility({ productIdentifiers:[ann.identifier] });
+            var st = el && el[ann.identifier] && el[ann.identifier].status;
+            window._mcProva = !(st === 1 || st === 3 || ann.introPrice === null);
+          }
+        }catch(e){}
         var men = pk && pk.mensile && pk.mensile.product;
         if(ann && men && ann.price > 0 && men.price > 0){
           var pct = Math.round((1 - ann.price / (men.price * 12)) * 100);

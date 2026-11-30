@@ -1687,3 +1687,6 @@ const MC = (function(){
 })();
 
 if(typeof module !== 'undefined' && module.exports) module.exports = MC;
+
+/* rende MC visibile anche come window.MC (le parti che controllano window.MC ora funzionano) */
+try{ window.MC = MC; }catch(e){}

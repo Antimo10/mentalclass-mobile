@@ -17,10 +17,10 @@
   /* Chiede al server di leggere lo stato da RevenueCat e aggiornare il profilo */
   async function sincronizza(){
     try{
-      var sb = window.MC && MC.client && MC.client();
+      var sb = typeof MC !== "undefined" && MC.client && MC.client();
       if(!sb || !sb.functions) return null;
       var r = await sb.functions.invoke('sincronizza-abbonamento', { body: {} });
-      try{ if(window.MC && MC.caricaProfilo) await MC.caricaProfilo(); }catch(e){}
+      try{ if(typeof MC !== "undefined" && MC.caricaProfilo) await MC.caricaProfilo(); }catch(e){}
       return r && r.data;
     }catch(e){ console.warn('Sincronizzazione abbonamento:', e && e.message); return null; }
   }

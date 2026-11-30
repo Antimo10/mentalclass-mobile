@@ -13889,6 +13889,11 @@ body.native.mini-on .fab{ bottom:calc(env(safe-area-inset-bottom) + 170px) !impo
 
 
 
+
+
+
+
+
 <style id="mc-marea-v4">
 /* =========================================================
    MentalClass · strato v4
@@ -14440,6 +14445,8 @@ body.mini-on .pc-cta{ bottom:calc(env(safe-area-inset-bottom) + 170px); }
 #nr-lock button{ width:100%; height:50px; border-radius:100px; border:0; font:inherit; font-weight:800; font-size:15px; cursor:pointer; }
 #nr-lock .p{ background:var(--lime-grad, var(--lime)); color:#0a2e34; }
 #nr-lock .s{ margin-top:8px; background:transparent; color:rgba(241,237,226,.65); }
+/* prezzi secondari mai piu' evidenti dell'importo addebitato (regola Apple 3.1.2c) */
+#s-plan .mc-anc .ma-y b{ color:var(--cream) !important; font-weight:700; }
 </style>
 
 <script id="mc-marea-v4-js">
@@ -15151,16 +15158,20 @@ body.mini-on .pc-cta{ bottom:calc(env(safe-area-inset-bottom) + 170px); }
       prezzo.style.display = off ? '' : 'none';
       if(puoComprare()){
         var pz = prezzi();
-        if(pz.ann && pz.men){
+        /* nell'app mostro solo i prezzi veri di Apple: se non sono ancora arrivati, niente prezzi di riserva */
+        var prezziVeri = !acqIAP() || !!window._mcPrezziStore;
+        if(!prezziVeri){ prezzo.innerHTML = ''; prezzo.style.display = 'none'; try{ window.prezziInApp && window.prezziInApp(); }catch(e){} }
+        if(pz.ann && pz.men && prezziVeri){
           var annFin = pz.annSc || pz.ann, menFin = pz.menSc || pz.men;
           prezzo.style.display = '';
           prezzo.innerHTML = '<div class="ups-pl" role="radiogroup">' +
-            '<button class="on" data-p="annuale" role="radio" aria-checked="true" onclick="mcUpsPiano(this)"><i>−' + Math.round((1 - annFin / (pz.men * 12)) * 100) + '%</i><b>Annuale</b><span>' + euroN(annFin / 12) + '/mese</span><small>' + euroN(annFin) + ' all\'anno · 7 giorni gratis</small></button>' +
+            '<button class="on" data-p="annuale" role="radio" aria-checked="true" onclick="mcUpsPiano(this)"><i>−' + Math.round((1 - annFin / (pz.men * 12)) * 100) + '%</i><b>Annuale</b><span>' + euroN(annFin) + '/anno</span><small>7 giorni gratis, poi ' + euroN(annFin) + ' all\'anno</small></button>' +
             '<button data-p="mensile" role="radio" aria-checked="false" onclick="mcUpsPiano(this)"><b>Mensile</b><span>' + euroN(menFin) + '/mese</span><small>Disdici quando vuoi</small></button></div>' +
             (eWeb() ? '<a class="ups-cod" href="#" onclick="event.preventDefault();mcUpsellChiudi();mcVaiCodice()">Hai un codice sconto?</a>' : '<a class="ups-cod" href="#" onclick="event.preventDefault();mcUpsellChiudi();mcRiscattaApple()">Hai un codice promozionale?</a>');
         }
-        cta.textContent = 'Inizia la prova gratuita';
-        cta.onclick = function(){
+        cta.textContent = prezziVeri ? testoCta('annuale') : 'Vedi i piani';
+        if(!prezziVeri){ cta.onclick = function(){ mcUpsellChiudi(); try{ if(document.getElementById('player').classList.contains('show')) closePlayer(); }catch(e){} goScreen('plan'); }; }
+        else cta.onclick = function(){
           var sel = $('#mc-ups .ups-pl button.on'); var piano = sel ? sel.getAttribute('data-p') : 'annuale';
           mcUpsellChiudi();
           try{ if(document.getElementById('player').classList.contains('show')) closePlayer(); }catch(e){}
@@ -15187,8 +15198,13 @@ body.mini-on .pc-cta{ bottom:calc(env(safe-area-inset-bottom) + 170px); }
   };
   window.mcUpsPiano = function(b){
     $$('#mc-ups .ups-pl button').forEach(function(x){ var on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-checked', on ? 'true' : 'false'); });
-    var c = $('#ups-cta'); if(c) c.textContent = b.getAttribute('data-p') === 'annuale' ? 'Inizia la prova gratuita' : 'Abbonati al mensile';
+    var c = $('#ups-cta'); if(c) c.textContent = testoCta(b.getAttribute('data-p'));
   };
+  /* il pulsante dice sempre quanto si paga */
+  function testoCta(piano){
+    var pz = prezzi(); if(!pz.ann || !pz.men) return piano === 'annuale' ? 'Inizia la prova gratuita' : 'Abbonati al mensile';
+    return piano === 'annuale' ? 'Prova gratis, poi ' + euroN(pz.annSc || pz.ann) + '/anno' : 'Abbonati a ' + euroN(pz.menSc || pz.men) + '/mese';
+  }
   window.mcVaiCodice = function(){
     goScreen('plan');
     setTimeout(function(){ var i = document.getElementById('cod-promo-input'); if(i){ try{ i.scrollIntoView({ behavior:'smooth', block:'center' }); }catch(e){} i.focus(); } }, 450);
@@ -15308,7 +15324,11 @@ body.mini-on .pc-cta{ bottom:calc(env(safe-area-inset-bottom) + 170px); }
      ABBONAMENTO (web, desktop e telefono): annuale in primo piano,
      codice sconto con prezzo finale subito e pagamento in un tocco
   ===================================================== */
-  function euroN(n){ return '€' + (Math.round(n * 100) / 100).toFixed(2).replace('.', ','); }
+  function euroN(n){
+    var v = window._mcValuta || 'EUR', x = Math.round(n * 100) / 100;
+    try{ return new Intl.NumberFormat(v === 'EUR' ? 'it-IT' : undefined, { style:'currency', currency:v }).format(x); }
+    catch(e){ return (v === 'EUR' ? '€' : v + ' ') + x.toFixed(2).replace('.', ','); }
+  }
   function prezzoDa(id){
     var el = document.getElementById(id); if(!el) return null;
     var d = el.getAttribute('data-pieno'); if(d) return parseFloat(d);
@@ -15332,7 +15352,7 @@ body.mini-on .pc-cta{ bottom:calc(env(safe-area-inset-bottom) + 170px); }
   /* ricordo i dettagli dell'ultimo codice verificato (durata, scadenza) */
   (function(){
     try{
-      if(window.MC && MC.promozioni && MC.promozioni.verifica && !MC.promozioni._mc){
+      if(typeof MC !== "undefined" && MC.promozioni && MC.promozioni.verifica && !MC.promozioni._mc){
         var v0 = MC.promozioni.verifica;
         MC.promozioni.verifica = async function(){ var v = await v0.apply(this, arguments); window._mcCodice = v; return v; };
         MC.promozioni._mc = 1;
@@ -15435,7 +15455,7 @@ body.mini-on .pc-cta{ bottom:calc(env(safe-area-inset-bottom) + 170px); }
     var p = null; try{ p = sessionStorage.getItem('mc_compra'); }catch(e){}
     if(!p) return;
     try{
-      if(window.MC && MC.utenteCorrente && MC.utenteCorrente() && !document.getElementById('auth').classList.contains('show')){
+      if(typeof MC !== "undefined" && MC.utenteCorrente && MC.utenteCorrente() && !document.getElementById('auth').classList.contains('show')){
         sessionStorage.removeItem('mc_compra');
         if(abbonato()) return;
         goScreen('plan'); setTimeout(function(){ try{ abbonati(p); }catch(e){} }, 600);
@@ -15458,7 +15478,7 @@ body.mini-on .pc-cta{ bottom:calc(env(safe-area-inset-bottom) + 170px); }
   window.mcRiscattaApple = async function(){
     try{
       if(!window.MCI || !MCI.riscattaCodice) throw new Error('');
-      if(window.MC && MC.utenteCorrente && MC.utenteCorrente()) await MCI.avvia(MC.utenteCorrente().id);
+      if(typeof MC !== "undefined" && MC.utenteCorrente && MC.utenteCorrente()) await MCI.avvia(MC.utenteCorrente().id);
       await MCI.riscattaCodice();
       /* dopo il riscatto Apple, RevenueCat avvisa il server: ricarico il profilo per qualche secondo */
       for(var i = 0; i < 6; i++){ await new Promise(function(r){ setTimeout(r, 2500); }); try{ await MC.caricaProfilo(); if(MC.abbonato()){ toast('Premium attivo. Buon allenamento.'); try{ aggiornaCardPiano(); }catch(e){} break; } }catch(e){} }
@@ -15475,6 +15495,25 @@ body.mini-on .pc-cta{ bottom:calc(env(safe-area-inset-bottom) + 170px); }
     var tentativi = 0;
     window.prezziInApp = async function(){
       var r = await o.apply(this, arguments);
+      try{
+        var pk = window.MCI && await MCI.piani();
+        [['annuale','plan-annual-pp','/anno'],['mensile','plan-monthly-pp','/mese']].forEach(function(x){
+          var pr = pk && pk[x[0]] && pk[x[0]].product, el = document.getElementById(x[1]);
+          if(!pr || !el || !(pr.price > 0)) return;
+          el.setAttribute('data-pieno', String(pr.price));
+          if(pr.currencyCode){ el.setAttribute('data-valuta', pr.currencyCode); window._mcValuta = pr.currencyCode; }
+          el.innerHTML = esc(pr.priceString || euroN(pr.price)) + '<small>' + x[2] + '</small>';
+          window._mcPrezziStore = true;
+        });
+        var ann = pk && pk.annuale && pk.annuale.product, ps = document.getElementById('plan-annual-ps');
+        if(ann && ps && ann.price > 0) ps.textContent = 'Equivale a circa ' + euroN(ann.price / 12) + ' al mese';
+        var men = pk && pk.mensile && pk.mensile.product;
+        if(ann && men && ann.price > 0 && men.price > 0){
+          var pct = Math.round((1 - ann.price / (men.price * 12)) * 100);
+          var best = document.getElementById('plan-best'); if(best) best.textContent = 'MIGLIOR VALORE · −' + pct + '%';
+          $$('#s-plan *').forEach(function(el){ if(!el.children.length && /^[−-]\d+%$/.test(el.textContent.trim())) el.textContent = '−' + pct + '%'; });
+        }
+      }catch(e){}
       var bloccati = $$('#s-plan .p-card .btn').filter(function(b){ return /Non disponibile/.test(b.textContent); });
       if(bloccati.length && tentativi < 4){
         tentativi++;
@@ -15929,7 +15968,7 @@ body.native #s-home .deck-foot{ justify-content:center !important; }
   /* ---------- chip PRO: niente "PRO" finto prima di conoscere il piano ---------- */
   function chipPronto(){
     var c = document.getElementById('mc-pro-chip'); if(!c) return;
-    var noto = (typeof COLLEGATO === 'undefined' || !COLLEGATO) || !(window.MC && MC.utenteCorrente && MC.utenteCorrente()) || !!(MC.profiloCorrente && MC.profiloCorrente());
+    var noto = (typeof COLLEGATO === 'undefined' || !COLLEGATO) || !(typeof MC !== "undefined" && MC.utenteCorrente && MC.utenteCorrente()) || !!(MC.profiloCorrente && MC.profiloCorrente());
     if(!noto){ c.classList.remove('mc-chip-ok'); return; }
     try{ if(typeof window.aggiornaChipPro === 'function') window.aggiornaChipPro(); }catch(e){}
     c.classList.add('mc-chip-ok');
@@ -15949,6 +15988,15 @@ body.native #s-home .deck-foot{ justify-content:center !important; }
     chipPronto();
     var n = 0, t = setInterval(function(){ chipPronto(); if(++n > 40) clearInterval(t); }, 500);
     setInterval(chipPronto, 4000);
+    /* prezzi veri dello store caricati subito, non solo aprendo la pagina piani:
+       cosi' anche l'invito Premium mostra importo e valuta di Apple */
+    var tp = 0, tpi = setInterval(function(){
+      if(window._mcPrezziStore || ++tp > 40){ clearInterval(tpi); return; }
+      try{
+        if(typeof window.acquistiIAP === 'function' && window.acquistiIAP() && typeof MC !== "undefined" && MC.utenteCorrente && MC.utenteCorrente()
+           && typeof window.prezziInApp === 'function') window.prezziInApp();
+      }catch(e){}
+    }, 3000);
   }
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', avvio); else avvio();
 })();

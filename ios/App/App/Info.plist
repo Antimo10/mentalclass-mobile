@@ -13,7 +13,11 @@
 	<key>NSMicrophoneUsageDescription</key>
 	<string>MentalClass usa il microfono per registrare i tuoi vocali nel Compagno Invisibile e nelle sfide.</string>
 	<key>CFBundleDevelopmentRegion</key>
-	<string>en</string>
+	<string>it</string>
+	<key>CFBundleLocalizations</key>
+	<array>
+		<string>it</string>
+	</array>
 	<key>CFBundleDisplayName</key>
         <string>MentalClass</string>
 	<key>CFBundleExecutable</key>

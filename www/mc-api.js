@@ -342,6 +342,12 @@ const MC = (function(){
             obiettivo: 'Focus Mentale'
           }).eq('user_id', utente.id).is('obiettivo', null);
         }catch(e){ /* se fallisce, l'onboarding lo salverà comunque */ }
+        /* da dove arriva la registrazione: app iPhone/Android o sito */
+        try{
+          var piatt = (typeof window !== 'undefined' && window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform())
+            ? ('app_' + (window.Capacitor.getPlatform ? window.Capacitor.getPlatform() : 'ios')) : 'webapp';
+          if(piatt !== 'webapp') await sb.from('profili').update({ registrato_da: piatt }).eq('user_id', utente.id);
+        }catch(e){ /* solo un'etichetta: se il database non la accetta, la registrazione resta valida */ }
         await referral.registraSePresente();
         try{ await consensi.sincronizza(); }catch(e){}
       }

@@ -21,6 +21,13 @@
     "LocalNotifications": {
       "smallIcon": "ic_stat_icon",
       "iconColor": "#C2E83E"
+    },
+    "SystemBars": {
+      "style": "DARK",
+      "insetsHandling": "css"
     }
+  },
+  "android": {
+    "backgroundColor": "#052c31"
   }
 }

@@ -1,0 +1,9 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">MentalClass</string>
+    <string name="title_activity_main">MentalClass</string>
+    <string name="package_name">it.mentalclass.mentalclass</string>
+    <string name="custom_url_scheme">it.mentalclass.mentalclass</string>
+    <string name="widget_nome">Frase del giorno</string>
+    <string name="widget_descrizione">La frase del giorno di MentalClass</string>
+</resources>

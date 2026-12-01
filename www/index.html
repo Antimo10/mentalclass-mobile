@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<script id="mc-android-viewport">try{if(window.Capacitor&&Capacitor.getPlatform&&Capacitor.getPlatform()==='android'){var mv=document.querySelector('meta[name=viewport]');mv.setAttribute('content',mv.getAttribute('content').replace(/,\s*viewport-fit=cover/,''));document.documentElement.classList.add('android');}}catch(e){}</script>
 <meta name="theme-color" content="#052c31">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -13897,6 +13898,7 @@ body.native.mini-on .fab{ bottom:calc(env(safe-area-inset-bottom) + 170px) !impo
 
 
 
+
 <style id="mc-marea-v4">
 /* =========================================================
    MentalClass · strato v4
@@ -15209,6 +15211,7 @@ body.mini-on .pc-cta{ bottom:calc(env(safe-area-inset-bottom) + 170px); }
     return piano === 'annuale' ? (provaOk() ? 'Prova gratis, poi ' : 'Abbonati a ') + euroN(pz.annSc || pz.ann) + '/anno' : 'Abbonati a ' + euroN(pz.menSc || pz.men) + '/mese';
   }
   function provaOk(){ return window._mcProva !== false; }
+  function piattaformaApp(){ try{ return window.Capacitor && Capacitor.getPlatform ? Capacitor.getPlatform() : 'web'; }catch(e){ return 'web'; } }
   window.mcVaiCodice = function(){
     goScreen('plan');
     setTimeout(function(){ var i = document.getElementById('cod-promo-input'); if(i){ try{ i.scrollIntoView({ behavior:'smooth', block:'center' }); }catch(e){} i.focus(); } }, 450);
@@ -15443,7 +15446,7 @@ body.mini-on .pc-cta{ bottom:calc(env(safe-area-inset-bottom) + 170px); }
       var btn = $('#plan-btn-annuale', hi);
       if(btn) btn.insertAdjacentHTML('beforebegin', '<ol class="mc-tl" aria-label="Come funziona la prova">' +
         '<li><b>Oggi</b><span>Sblocchi tutto: audio, percorsi, Magazine</span></li>' +
-        '<li><b>Giorno 7</b><span>Parte l\'annuale. Disdici prima e non paghi nulla' + (acqIAP() ? ' (da Impostazioni › Abbonamenti)' : '') + '</span></li></ol>');
+        '<li><b>Giorno 7</b><span>Parte l\'annuale. Disdici prima e non paghi nulla' + (acqIAP() ? (piattaformaApp() === 'android' ? ' (da Google Play › Abbonamenti)' : ' (da Impostazioni › Abbonamenti)') : '') + '</span></li></ol>');
     }
   }
   setInterval(function(){ if(document.body.getAttribute('data-screen') === 'plan') decoraPiani(); }, 500);
@@ -16018,6 +16021,30 @@ body.native #s-home .deck-foot{ justify-content:center !important; }
       }catch(e){}
     }, 3000);
   }
+
+  /* ---------- Android: tasto Indietro e piccole differenze dall'iPhone ---------- */
+  (function(){
+    var C = window.Capacitor;
+    if(!C || !C.getPlatform || C.getPlatform() !== 'android') return;
+    document.documentElement.classList.add('android');
+    function aperto(sel){ var e = document.querySelector(sel); return e && (e.classList.contains('show') || e.classList.contains('on')); }
+    function indietro(){
+      try{
+        var ups = document.getElementById('mc-ups'); if(ups && ups.classList.contains('on')){ mcUpsellChiudi(); return; }
+        var mod = document.querySelectorAll('.modal-bg.show'); if(mod.length){ mod[mod.length - 1].classList.remove('show'); return; }
+        if(aperto('#player')){ closePlayer(); return; }
+        if(aperto('#s-reader') || document.body.getAttribute('data-screen') === 'reader'){ try{ goScreen('riviste'); }catch(e){} return; }
+        var sc = document.body.getAttribute('data-screen');
+        if(sc && sc !== 'home'){ goScreen(sc === 'percorso' ? 'audio' : 'home'); return; }
+        if(C.Plugins && C.Plugins.App && C.Plugins.App.minimizeApp) C.Plugins.App.minimizeApp();
+      }catch(e){}
+    }
+    try{ if(C.Plugins && C.Plugins.App) C.Plugins.App.addListener('backButton', indietro); }catch(e){}
+    /* i codici promozionali Apple non esistono su Android: si riscattano dal Play Store */
+    var st = document.createElement('style');
+    st.textContent = 'html.android #mc-cod-app, html.android #mc-ups .ups-cod{ display:none !important; }';
+    document.head.appendChild(st);
+  })();
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', avvio); else avvio();
 })();
 </script>

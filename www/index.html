@@ -13899,6 +13899,7 @@ body.native.mini-on .fab{ bottom:calc(env(safe-area-inset-bottom) + 170px) !impo
 
 
 
+
 <style id="mc-marea-v4">
 /* =========================================================
    MentalClass · strato v4
@@ -14200,7 +14201,7 @@ body #s-reader .rd-bottom{ padding:6px 8px 4px !important; }
 .pc-hero{ position:relative; margin:calc(-1 * var(--mc-top, 34px)) calc(-1 * var(--mc-bleed, 18px)) 8px; min-height:min(78vh, 560px); display:flex; align-items:flex-end; justify-content:center; text-align:center; overflow:hidden;
   background:radial-gradient(120% 80% at 50% 10%, rgba(20,150,160,.45), transparent 60%), linear-gradient(180deg, #0b4a52, #052c31); }
 .pc-hero:not(.no-img){ background:none !important; }
-.pc-hero .pc-img{ position:absolute; inset:0; background:center/cover no-repeat; transform:scale(1.02);
+.pc-hero .pc-img{ position:absolute; inset:0; background:center/cover no-repeat; background-image:var(--pc-img-v); transform:scale(1.02);
   -webkit-mask-image:linear-gradient(180deg,#000 50%,transparent 100%); mask-image:linear-gradient(180deg,#000 50%,transparent 100%); }
 .pc-hero .pc-fade{ position:absolute; inset:0; background:linear-gradient(180deg, rgba(5,44,49,.25) 0%, rgba(5,44,49,.05) 28%, rgba(5,44,49,.6) 60%, rgba(5,44,49,.35) 100%);
   -webkit-mask-image:linear-gradient(180deg,#000 60%,transparent 100%); mask-image:linear-gradient(180deg,#000 60%,transparent 100%); }
@@ -14452,6 +14453,13 @@ body.mini-on .pc-cta{ bottom:calc(env(safe-area-inset-bottom) + 170px); }
 #nr-lock .s{ margin-top:8px; background:transparent; color:rgba(241,237,226,.65); }
 /* prezzi secondari mai piu' evidenti dell'importo addebitato (regola Apple 3.1.2c) */
 #s-plan .mc-anc .ma-y b{ color:var(--cream) !important; font-weight:700; }
+
+/* copertina verticale caricata: nitida a tutto schermo, soggetto nella parte alta */
+.pc-hero.pc-v .pc-img{ background-position:center top; transform:none; }
+@media (min-width:901px){
+  /* da computer la pagina del percorso e' larga: uso la copertina orizzontale della card */
+  .pc-hero .pc-img{ background-image:var(--pc-img-h, var(--pc-img-v)); background-position:center; }
+}
 </style>
 
 <script id="mc-marea-v4-js">
@@ -15236,9 +15244,14 @@ body.mini-on .pc-cta{ bottom:calc(env(safe-area-inset-bottom) + 170px); }
     var cat = null; try{ cat = catDi(p.categoria_id); }catch(e){}
     var giorni = p.giorni || lista.length;
     var cop = p.copertina_url || (lista[0] && lista[0].copertina_url) || '';
+    /* due formati: verticale per il telefono (a tutto schermo), orizzontale della card per il computer */
+    var copV = '';
+    try{ copV = p.copertina_verticale_url || (p.copertina_verticale_path ? urlPubblicoWeb(p.copertina_verticale_path) : ''); }catch(e){}
+    function uq(u){ return "url('" + String(u).replace(/'/g, '%27') + "')"; }
+    var hero = copV || cop;
     var vecchio = $('#pc-hero'); if(vecchio) vecchio.remove();
-    var html = '<div id="pc-hero" class="pc-hero' + (cop ? '' : ' no-img') + (p.colore ? ' art-' + p.colore : '') + '">' +
-      (cop ? '<div class="pc-img" style="background-image:url(\'' + String(cop).replace(/'/g, '%27') + '\')"></div>' : '') +
+    var html = '<div id="pc-hero" class="pc-hero' + (hero ? '' : ' no-img') + (copV ? ' pc-v' : '') + (p.colore ? ' art-' + p.colore : '') + '">' +
+      (hero ? '<div class="pc-img" style="--pc-img-v:' + uq(hero) + ';--pc-img-h:' + uq(cop || hero) + '"></div>' : '') +
       '<div class="pc-fade"></div>' +
       '<button class="pc-back" onclick="goScreen(\'audio\')" aria-label="Torna agli audio">' + SVG.indietro + '</button>' +
       '<div class="pc-in">' +

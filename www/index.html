@@ -2906,9 +2906,10 @@ document.addEventListener('DOMContentLoaded', function(){
 
       <!-- HOME -->
       <section class="app-screen" id="s-home">
-        <div class="mc-native-top"><span class="mc-logo logo" role="img" aria-label="MentalClass"></span><span class="mc-streak" id="mc-streak" onclick="goScreen('diario')" style="display:none;">🔥 <b id="mc-streak-n">0</b></span><span class="mc-crown mc-pro" id="mc-pro-chip" onclick="if(!(typeof MCabbonato==='function' && MCabbonato())) apriPro();" style="pointer-events:auto;cursor:pointer;"><b class="mc-m">M</b><span>PRO</span></span></div>
+        <div class="mc-native-top"><span class="mc-logo logo" role="img" aria-label="MentalClass"></span><span class="mc-streak" id="mc-streak" onclick="goScreen('diario')" style="display:none;">🔥 <b id="mc-streak-n">0</b></span><button class="cr-fw" id="cr-fw" onclick="apriAreaCreator()" style="display:none;margin-right:8px;" aria-label="Area professionista"><i id="cr-fw-av"></i><span>Creator</span><span class="cr-dot" id="cr-fw-dot" style="display:none;"></span></button><span class="mc-crown mc-pro" id="mc-pro-chip" onclick="if(!(typeof MCabbonato==='function' && MCabbonato())) apriPro();" style="pointer-events:auto;cursor:pointer;"><b class="mc-m">M</b><span>PRO</span></span></div>
         <div class="screen-title"><h1 class="disp" id="greet">Buongiorno</h1></div>
         <p class="screen-sub" id="greet-sub">Il tuo allenamento di oggi ti aspetta.</p>
+        <div class="cr-home" id="cr-home" onclick="apriAreaCreator()" style="display:none;"><i id="cr-home-av"></i>Area professionista<span class="cr-dot" id="cr-home-dot" style="display:none;"></span></div>
 
         <div class="pills-row" id="deck-pills">
           <div class="pill on" data-d="frasi" onclick="deckTab('frasi')">Frasi <span class="q" id="q-frasi">3/3</span></div>
@@ -3037,8 +3038,15 @@ document.addEventListener('DOMContentLoaded', function(){
           <div class="bk" onclick="goScreen('profilo')">‹ Indietro</div>
           <div class="pg">Area professionista</div>
         </div>
-        <h2 id="cr-ciao" style="margin:0 0 4px;">Ciao</h2>
-        <p class="desc" style="margin:0 0 16px;">Prepara i tuoi contenuti e inviali in revisione. Dopo l'approvazione escono nell'app, nella loro categoria.</p>
+        <div class="cr-hero">
+          <div class="cr-hero-av" id="cr-hero-av"></div>
+          <div class="cr-hero-txt">
+            <div class="cr-hero-k">Il tuo spazio professionale</div>
+            <h2 class="cr-hero-nome" id="cr-ciao">—</h2>
+            <div class="cr-hero-sub" id="cr-hero-sub"></div>
+          </div>
+        </div>
+        <p class="cr-intro">Prepara i tuoi contenuti e inviali in revisione. Dopo l'approvazione escono nell'app, nella loro categoria.</p>
         <div class="cr-tabs">
           <button class="cr-tab on" data-t="lista" onclick="creatorTab('lista')">I miei contenuti</button>
           <button class="cr-tab" data-t="stat" onclick="creatorTab('stat')">Statistiche</button>
@@ -3119,7 +3127,7 @@ document.addEventListener('DOMContentLoaded', function(){
         <div class="cr-pane cr-reg" id="cr-p-regole">
           <div class="cr-card">
             <h4>Cosa pubblichiamo</h4>
-            <p>MentalClass allena la mente per la performance: disciplina, focus, preparazione, costanza, recupero. I contenuti hanno finalità educativa, con il registro di un mental coach sportivo.</p>
+            <p>MentalClass allena la mente per affrontare un obiettivo, in qualunque ambito: lavoro, impresa, sport, finanze, vita personale. Lavora sul metodo: disciplina, focus, preparazione, costanza, recupero.</p><p>I contenuti hanno finalità educativa e formativa. Il tono è quello di chi allena le persone a rendere al meglio: mental coach, formatori, preparatori, professionisti che insegnano un metodo concreto e applicabile.</p>
             <h4>Il perimetro</h4>
             <ul>
               <li>Niente diagnosi, terapie, sintomi o temi clinici. Attacchi di panico, depressione e trauma restano fuori.</li>
@@ -3483,6 +3491,11 @@ document.addEventListener('DOMContentLoaded', function(){
                 <div class="stat"><div class="n" id="st-sfide">0</div><div class="l">Sfide</div></div>
                 <div class="stat"><div class="n" id="st-saved">0</div><div class="l">Salvati</div></div>
               </div>
+            </div>
+            <div class="cr-promo" id="cr-promo" onclick="apriAreaCreator()" style="display:none;">
+              <div class="cr-promo-av" id="cr-promo-av"></div>
+              <div class="cr-promo-t"><span class="k">Professionista MentalClass</span><b>Area professionista</b><span class="s">Contenuti, statistiche e la tua card</span></div>
+              <span class="cr-promo-go">›</span><span class="cr-dot" id="cr-promo-dot" style="display:none;"></span>
             </div>
             <div class="up-card" id="up-card">
               <div class="k" data-pc="k">Il tuo piano · Free</div>
@@ -5775,19 +5788,41 @@ document.addEventListener('DOMContentLoaded', function(){
       if(!riga || !(window.MC && MC.creatore)) return;
       var me = (MC.utenteCorrente && MC.utenteCorrente()) ? await MC.creatore.mio(true) : null;
       riga.style.display = me ? 'flex' : 'none';
-      var dot = document.getElementById('riga-creator-dot');
-      if(dot) dot.style.display = (me && (await MC.creatore.novita()) > 0) ? 'inline-block' : 'none';
+      var promo = document.getElementById('cr-promo'), home = document.getElementById('cr-home');
+      if(promo) promo.style.display = me ? 'flex' : 'none';
+      if(home) home.style.display = 'none';   /* nell'app nativa c'è il pulsante in alto */
+      var fw = document.getElementById('cr-fw'); if(fw) fw.style.display = me ? 'inline-flex' : 'none';
+      if(me){
+        crAvatar(document.getElementById('cr-promo-av'), me);
+        crAvatar(document.getElementById('cr-home-av'), me);
+        crAvatar(document.getElementById('cr-fw-av'), me);
+      }
+      var nuove = me ? ((await MC.creatore.novita()) > 0) : false;
+      ['riga-creator-dot', 'cr-promo-dot', 'cr-home-dot', 'cr-fw-dot'].forEach(function(id){
+        var d = document.getElementById(id); if(d) d.style.display = nuove ? 'inline-block' : 'none';
+      });
     }catch(e){}
   }
 
+  function crAvatar(el, me){
+    if(!el || !me) return;
+    if(me.foto_url){ el.style.backgroundImage = 'url("' + String(me.foto_url).replace(/"/g, '%22') + '")'; el.textContent = ''; }
+    else { el.style.backgroundImage = ''; el.textContent = (me.nome_pubblico || '?').charAt(0).toUpperCase(); }
+  }
+  function crScriviHero(me){
+    document.getElementById('cr-ciao').textContent = me.nome_pubblico || '';
+    crAvatar(document.getElementById('cr-hero-av'), me);
+    var sub = document.getElementById('cr-hero-sub');
+    if(sub) sub.innerHTML = (me.founding ? '<span class="cr-hero-badge">FOUNDING CREATOR</span>' : '') + (me.titolo ? '<span>' + escapeHtml(me.titolo) + '</span>' : '');
+  }
   async function apriAreaCreator(){
     var me = await MC.creatore.mio(true);
     if(!me){ toast('Il tuo account non è abilitato come professionista'); mcControllaCreator(); return; }
     CR.me = me;
-    document.getElementById('cr-ciao').textContent = 'Ciao ' + me.nome_pubblico;
+    crScriviHero(me);
     goScreen('creator');
     MC.creatore.segnaVisto();
-    var dot = document.getElementById('riga-creator-dot'); if(dot) dot.style.display = 'none';
+    ['riga-creator-dot', 'cr-promo-dot', 'cr-home-dot', 'cr-fw-dot'].forEach(function(id){ var d = document.getElementById(id); if(d) d.style.display = 'none'; });
     creatorTab('lista');
     try{
       var c = await MC.creatore.categorie();
@@ -5880,7 +5915,7 @@ document.addEventListener('DOMContentLoaded', function(){
       if(!url) return ok(null);
       var img = new Image(); img.crossOrigin = 'anonymous';
       img.onload = function(){ ok(img); }; img.onerror = function(){ ok(null); };
-      img.src = url + (url.indexOf('?') === -1 ? '?' : '&') + 'c=1';
+      img.src = /^data:|^blob:/.test(url) ? url : url + (url.indexOf('?') === -1 ? '?' : '&') + 'c=1';
     });
   }
 
@@ -5898,35 +5933,109 @@ document.addEventListener('DOMContentLoaded', function(){
   async function crPreparaCard(){
     CR.card = null;
     var me = CR.me; if(!me) return;
+    /* i caratteri del brand devono essere pronti prima di disegnare */
+    try{
+      await Promise.race([
+        Promise.all([ document.fonts.load('400 80px MCDisplay'), document.fonts.load('500 36px MCSans'),
+                      document.fonts.load('italic 600 60px "Playfair Display"'), document.fonts.load('700 26px Inter') ]),
+        new Promise(function(ok){ setTimeout(ok, 2500); })
+      ]);
+    }catch(e){}
     var W = 1080, H = 1350, c = document.createElement('canvas'); c.width = W; c.height = H;
     var x = c.getContext('2d');
-    var g = x.createLinearGradient(0, 0, W, H);
-    g.addColorStop(0, '#000000'); g.addColorStop(0.55, '#275C64'); g.addColorStop(1, '#08444C');
+    var CREAM = '#F1EDE2', LIME = '#C2E83E', INK = '#0A2E34';
+    var M = 84;   /* margine */
+
+    /* fondo: nero → petrolio, con un alone lime in alto a destra */
+    var g = x.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, '#000000'); g.addColorStop(0.5, '#0B3A41'); g.addColorStop(1, '#08444C');
     x.fillStyle = g; x.fillRect(0, 0, W, H);
+    var gl = x.createRadialGradient(W - 140, 140, 0, W - 140, 140, 700);
+    gl.addColorStop(0, 'rgba(39,92,100,0.75)'); gl.addColorStop(1, 'rgba(39,92,100,0)');
+    x.fillStyle = gl; x.fillRect(0, 0, W, H);
+    /* grana leggera, come la carta di una rivista */
+    x.fillStyle = 'rgba(241,237,226,0.035)';
+    for(var i = 0; i < 2600; i++){ x.fillRect(Math.random() * W, Math.random() * H, 1.4, 1.4); }
+    /* cornice sottile */
+    x.strokeStyle = 'rgba(241,237,226,0.14)'; x.lineWidth = 2;
+    crRett(x, 36, 36, W - 72, H - 72, 30); x.stroke();
+
+    /* testata: logo a sinistra, badge a destra */
+    var logo = await crCaricaImmagine(crUrlLogo());
+    if(logo){ var lh = 60, lw = lh * logo.width / logo.height; x.drawImage(logo, M, 85, lw, lh); }
+    else { x.fillStyle = CREAM; x.font = '400 34px MCDisplay, Impact, sans-serif'; x.textBaseline = 'top'; x.fillText('MENTALCLASS', M, 96); }
+    var badge = me.founding ? 'FOUNDING CREATOR' : 'CREATOR';
+    x.font = '700 22px Inter, Arial, sans-serif'; try{ x.letterSpacing = '4px'; }catch(e){}
+    var bw = x.measureText(badge).width + 44, bx = W - M - bw;
+    x.strokeStyle = LIME; x.lineWidth = 2.5; crRett(x, bx, 90, bw, 50, 25); x.stroke();
+    x.fillStyle = LIME; x.textBaseline = 'middle'; x.textAlign = 'left'; x.fillText(badge, bx + 22, 116);
+    try{ x.letterSpacing = '0px'; }catch(e){}
+
+    /* misuro prima nome e titolo: la foto prende lo spazio che resta */
+    var nome = String(me.nome_pubblico || '').toUpperCase();
+    var size = 96, righe;
+    do{
+      x.font = '400 ' + size + 'px MCDisplay, Impact, sans-serif';
+      righe = crRighe(x, nome, W - M * 2);
+      if(righe.length <= 2) break;
+      size -= 6;
+    }while(size > 48);
+    righe = righe.slice(0, 2);
+    x.font = '500 36px MCSans, Inter, Arial, sans-serif';
+    var righeT = me.titolo ? crRighe(x, me.titolo, W - M * 2).slice(0, 2) : [];
+
+    var lineaPiede = H - 172;                       /* riga sottile sopra il piede */
+    var yTitolo = lineaPiede - 44 - (righeT.length ? (righeT.length - 1) * 46 : 0);
+    var yNomeUltima = righeT.length ? yTitolo - 64 : lineaPiede - 52;
+    var yNomePrima = yNomeUltima - (righe.length - 1) * size * 1.04;
+    var yAccento = yNomePrima - size * 0.78 - 36;
+    var fx = M, fy = 180, fw = W - M * 2, fh = Math.max(360, yAccento - 46 - fy);
+
+    /* foto in formato ritratto, con sfumatura verso il basso */
     var foto = await crCaricaImmagine(me.foto_url);
-    var cx = W / 2, cy = 400, r = 190;
-    x.save(); x.beginPath(); x.arc(cx, cy, r, 0, Math.PI * 2); x.closePath();
+    x.save(); crRett(x, fx, fy, fw, fh, 34); x.clip();
     if(foto){
-      x.clip();
-      var lato = Math.min(foto.width, foto.height);
-      x.drawImage(foto, (foto.width - lato) / 2, (foto.height - lato) / 2, lato, lato, cx - r, cy - r, r * 2, r * 2);
+      var sc = Math.max(fw / foto.width, fh / foto.height), dw = foto.width * sc, dh = foto.height * sc;
+      x.drawImage(foto, fx + (fw - dw) / 2, fy + (fh - dh) / 2.6, dw, dh);
     } else {
-      x.fillStyle = '#0e5b66'; x.fill();
-      x.fillStyle = '#C2E83E'; x.font = '800 170px Inter, Arial, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
-      x.fillText((me.nome_pubblico || '?').charAt(0).toUpperCase(), cx, cy + 6);
+      var gp = x.createLinearGradient(fx, fy, fx + fw, fy + fh);
+      gp.addColorStop(0, '#275C64'); gp.addColorStop(1, '#08444C');
+      x.fillStyle = gp; x.fillRect(fx, fy, fw, fh);
+      x.fillStyle = LIME; x.textAlign = 'center'; x.textBaseline = 'middle';
+      x.font = 'italic 600 ' + Math.round(fh * 0.62) + 'px "Playfair Display", Georgia, serif';
+      x.fillText((me.nome_pubblico || '?').charAt(0).toUpperCase(), fx + fw / 2, fy + fh / 2 - 10);
     }
+    var gs = x.createLinearGradient(0, fy + fh * 0.5, 0, fy + fh);
+    gs.addColorStop(0, 'rgba(8,40,46,0)'); gs.addColorStop(1, 'rgba(8,40,46,0.88)');
+    x.fillStyle = gs; x.fillRect(fx, fy, fw, fh);
     x.restore();
-    x.lineWidth = 8; x.strokeStyle = '#C2E83E'; x.beginPath(); x.arc(cx, cy, r + 10, 0, Math.PI * 2); x.stroke();
-    x.textAlign = 'center'; x.textBaseline = 'alphabetic';
-    x.fillStyle = '#C2E83E'; x.font = '800 30px Inter, Arial, sans-serif';
-    x.fillText(me.founding ? 'FOUNDING CREATOR' : 'CREATOR MENTALCLASS', cx, 690);
-    x.fillStyle = '#F1EDE2'; x.font = '800 78px Inter, Arial, sans-serif';
-    var y = crTestoACapo(x, me.nome_pubblico || '', cx, 790, 900, 86);
-    if(me.titolo){ x.font = '400 40px Inter, Arial, sans-serif'; x.fillStyle = 'rgba(241,237,226,.8)'; y = crTestoACapo(x, me.titolo, cx, y + 4, 880, 50); }
-    x.fillStyle = '#F1EDE2'; x.font = 'italic 600 58px "Playfair Display", Georgia, serif';
-    x.fillText('Mi trovi su MentalClass', cx, Math.max(y + 90, 1080));
-    x.fillStyle = 'rgba(241,237,226,.6)'; x.font = '600 32px Inter, Arial, sans-serif';
-    x.fillText('mentalclass.it', cx, 1250);
+    x.strokeStyle = 'rgba(241,237,226,0.16)'; x.lineWidth = 2; crRett(x, fx, fy, fw, fh, 34); x.stroke();
+    x.textAlign = 'left'; x.textBaseline = 'alphabetic';
+    x.fillStyle = CREAM; x.font = 'italic 600 46px "Playfair Display", Georgia, serif';
+    x.fillText('Ascoltami su MentalClass', fx + 40, fy + fh - 42);
+
+    /* accento lime, nome, titolo */
+    x.fillStyle = LIME; x.fillRect(M, yAccento, 70, 6);
+    x.fillStyle = CREAM; x.font = '400 ' + size + 'px MCDisplay, Impact, sans-serif';
+    righe.forEach(function(r, k){ x.fillText(r, M, yNomePrima + k * size * 1.04); });
+    if(righeT.length){
+      x.font = '500 36px MCSans, Inter, Arial, sans-serif'; x.fillStyle = 'rgba(241,237,226,0.78)';
+      righeT.forEach(function(r, k){ x.fillText(r, M, yTitolo + k * 46); });
+    }
+
+    /* piede: invito e indirizzo */
+    var py = H - 110;
+    x.strokeStyle = 'rgba(241,237,226,0.16)'; x.lineWidth = 2;
+    x.beginPath(); x.moveTo(M, lineaPiede); x.lineTo(W - M, lineaPiede); x.stroke();
+    x.fillStyle = 'rgba(241,237,226,0.62)'; x.font = '500 26px MCSans, Inter, Arial, sans-serif';
+    x.fillText('Audio e percorsi di allenamento mentale', M, py - 10);
+    x.fillStyle = CREAM; x.font = '700 28px Inter, Arial, sans-serif';
+    x.fillText('Cerca il mio nome nell’app', M, py + 30);
+    x.textAlign = 'right';
+    x.fillStyle = LIME; x.font = '400 30px MCDisplay, Impact, sans-serif';
+    x.fillText('MENTALCLASS.IT', W - M, py + 30);
+    x.textAlign = 'left';
+
     CR.card = await new Promise(function(ok){ c.toBlob(function(b){ ok(b); }, 'image/png'); });
     try{
       var img = document.getElementById('cr-anteprima-img'), box = document.getElementById('cr-anteprima-box');
@@ -5938,6 +6047,27 @@ document.addEventListener('DOMContentLoaded', function(){
       }
     }catch(e){}
   }
+  function crRett(x, X, Y, w, h, r){
+    x.beginPath(); x.moveTo(X + r, Y); x.arcTo(X + w, Y, X + w, Y + h, r); x.arcTo(X + w, Y + h, X, Y + h, r);
+    x.arcTo(X, Y + h, X, Y, r); x.arcTo(X, Y, X + w, Y, r); x.closePath();
+  }
+  function crRighe(x, testo, larg){
+    var parole = String(testo || '').split(/\s+/), out = [], linea = '';
+    parole.forEach(function(p){
+      var prova = linea ? linea + ' ' + p : p;
+      if(x.measureText(prova).width > larg && linea){ out.push(linea); linea = p; } else linea = prova;
+    });
+    if(linea) out.push(linea);
+    return out;
+  }
+  function crUrlLogo(){
+    try{
+      var v = getComputedStyle(document.documentElement).getPropertyValue('--logo') || '';
+      var m = v.match(/url\(["']?(.*?)["']?\)/);
+      return m ? m[1] : null;
+    }catch(e){ return null; }
+  }
+
 
   function condividiCardCreator(){
     if(!CR.card){ toast('Sto preparando la card, riprova tra un attimo'); crPreparaCard(); return; }
@@ -6134,6 +6264,7 @@ document.addEventListener('DOMContentLoaded', function(){
         instagram: ig
       }, document.getElementById('crp-foto').files[0] || null);
       riempiProfiloCreator();
+      crScriviHero(CR.me); CR.card = null; mcControllaCreator();
       msg.style.color = 'var(--lime)';
       msg.textContent = '✓ Profilo aggiornato. Lo vedono tutti nella tua pagina autore.';
     }catch(e){
@@ -6583,6 +6714,12 @@ document.addEventListener('DOMContentLoaded', function(){
       }
 
       RD.pronta = true;
+      try{
+        if(MC.letture) MC.letture.inizia(num.id, RD.tot, function(){
+          var pg = RD.pagine && RD.pagine[RD.corrente - 1];
+          return { attivo: NAV.corrente === 'reader' && RD.pronta && !(pg && pg.bloccata), pagina: RD.corrente };
+        });
+      }catch(e){}
 
       /* carico subito la pagina d'apertura, così compare senza attese */
       await rdCarica(RD.corrente);
@@ -17514,6 +17651,48 @@ body.native #s-home .deck-foot{ justify-content:center !important; }
 </script>
 
 <style id="mc-passo6">
+/* ===== Passo 8 · area professionista in evidenza ===== */
+.cr-hero{ position:relative; display:flex; gap:16px; align-items:center; padding:20px; margin:0 0 14px; border-radius:22px; overflow:hidden;
+  background:radial-gradient(120% 140% at 100% 0%, rgba(194,232,62,.16) 0%, rgba(194,232,62,0) 55%), linear-gradient(160deg, rgba(0,0,0,.35), rgba(8,68,76,.55));
+  border:1px solid rgba(194,232,62,.22); box-shadow:0 18px 40px -24px rgba(0,0,0,.8); }
+.cr-hero-av{ width:72px; height:72px; border-radius:50%; flex-shrink:0; background:#0e5b66 center/cover no-repeat; box-shadow:0 0 0 3px var(--lime), 0 10px 24px -10px rgba(0,0,0,.7);
+  display:flex; align-items:center; justify-content:center; font-family:'MCDisplay',Impact,sans-serif; font-size:28px; color:var(--lime); }
+.cr-hero-txt{ min-width:0; }
+.cr-hero-k{ font-family:'MCSans','Inter',sans-serif; font-size:11px; font-weight:700; letter-spacing:.16em; text-transform:uppercase; color:var(--lime); margin-bottom:6px; }
+.cr-hero-nome{ font-family:'MCDisplay',Impact,'Arial Narrow',sans-serif; font-weight:400; text-transform:uppercase; font-size:clamp(22px,6.4vw,30px) !important; line-height:1.04; letter-spacing:.01em; color:var(--cream); margin:0; word-break:break-word; }
+.cr-hero-sub{ margin-top:7px; font-size:13.5px; color:rgba(241,237,226,.72); display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+.cr-hero-badge{ font-size:10px; font-weight:800; letter-spacing:.1em; padding:4px 9px; border-radius:100px; background:var(--lime); color:#052c31; }
+.cr-intro{ font-family:'Playfair Display',Georgia,serif; font-style:italic; font-size:15px; color:rgba(241,237,226,.75); margin:0 0 16px; line-height:1.5; }
+.cr-tabs{ flex-wrap:nowrap !important; overflow-x:auto; -webkit-overflow-scrolling:touch; scrollbar-width:none; margin-left:-2px; padding:2px 2px 4px; }
+.cr-tabs::-webkit-scrollbar{ display:none; }
+.cr-tab{ flex-shrink:0; white-space:nowrap; }
+
+/* ingresso in evidenza nel Profilo */
+.cr-promo{ position:relative; display:flex; align-items:center; gap:14px; margin:14px 0; padding:16px 18px; border-radius:20px; cursor:pointer;
+  background:linear-gradient(135deg,#d2f24e 0%,#C2E83E 45%,#a9d234 100%); color:#052c31; box-shadow:0 16px 34px -18px rgba(194,232,62,.75);
+  transition:transform .18s cubic-bezier(.22,1,.36,1), box-shadow .2s; }
+.cr-promo:active{ transform:scale(.98); }
+.cr-promo-av{ width:52px; height:52px; border-radius:50%; flex-shrink:0; background:#052c31 center/cover no-repeat; color:var(--lime);
+  display:flex; align-items:center; justify-content:center; font-family:'MCDisplay',Impact,sans-serif; font-size:21px; box-shadow:0 0 0 3px rgba(5,44,49,.18); }
+.cr-promo-t{ flex:1; min-width:0; display:flex; flex-direction:column; }
+.cr-promo-t .k{ font-size:10.5px; font-weight:800; letter-spacing:.12em; text-transform:uppercase; opacity:.7; }
+.cr-promo-t b{ font-family:'MCDisplay',Impact,sans-serif; font-weight:400; text-transform:uppercase; font-size:16.5px; white-space:nowrap; line-height:1.1; margin:3px 0 2px; }
+.cr-promo-t .s{ font-size:12.5px; font-weight:600; opacity:.78; }
+.cr-promo-go{ width:36px; height:36px; border-radius:50%; background:#052c31; color:var(--lime); display:flex; align-items:center; justify-content:center; font-size:20px; flex-shrink:0; }
+.cr-promo .cr-dot{ position:absolute; top:12px; right:12px; margin:0; background:#052c31; box-shadow:0 0 0 3px rgba(5,44,49,.2); }
+/* scorciatoia nella barra in alto del feed (telefono) */
+.cr-fw{ pointer-events:auto; display:inline-flex; align-items:center; gap:7px; margin-left:auto; padding:5px 12px 5px 5px; border-radius:100px; border:1px solid rgba(194,232,62,.45);
+  background:rgba(5,44,49,.72); -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px); color:var(--cream); font:inherit; font-size:12px; font-weight:800; letter-spacing:.02em; cursor:pointer; position:relative; transition:transform .18s; }
+.cr-fw:active{ transform:scale(.94); }
+.cr-fw i{ width:24px; height:24px; border-radius:50%; background:#0e5b66 center/cover no-repeat; display:flex; align-items:center; justify-content:center; font-style:normal; font-family:'MCDisplay',Impact,sans-serif; font-size:10px; color:var(--lime); box-shadow:0 0 0 2px var(--lime); }
+.cr-fw .cr-dot{ position:absolute; top:-2px; right:-2px; margin:0; }
+/* scorciatoia in Home */
+.cr-home{ display:inline-flex; align-items:center; gap:9px; margin:-10px 0 18px; padding:8px 14px 8px 8px; border-radius:100px; cursor:pointer;
+  background:rgba(194,232,62,.12); border:1px solid rgba(194,232,62,.35); color:var(--cream); font-size:13px; font-weight:700; transition:transform .18s; }
+.cr-home:active{ transform:scale(.96); }
+.cr-home i{ width:26px; height:26px; border-radius:50%; background:#0e5b66 center/cover no-repeat; display:flex; align-items:center; justify-content:center; font-style:normal; font-family:'MCDisplay',Impact,sans-serif; font-size:11px; color:var(--lime); }
+.cr-home .cr-dot{ margin-left:2px; }
+
 .cr-anteprima{ display:flex; gap:14px; align-items:center; margin:14px 0 4px; padding:10px; border-radius:18px; background:rgba(0,0,0,.16); border:1px solid rgba(241,237,226,.08); cursor:pointer; transition:transform .18s cubic-bezier(.22,1,.36,1), background .2s; }
 .cr-anteprima:active{ transform:scale(.98); background:rgba(0,0,0,.24); }
 .cr-anteprima-box{ width:96px; aspect-ratio:1080/1350; border-radius:12px; overflow:hidden; flex-shrink:0; box-shadow:0 14px 30px -14px rgba(0,0,0,.75); }

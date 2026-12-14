@@ -2026,6 +2026,91 @@ const MC = (function(){
     return { collega, invia };
   })();
 
+
+  /* =====================================================================
+     REGISTRO DELLE LETTURE DEL MAGAZINE (passo 8)
+     ---------------------------------------------------------------------
+     Mentre la rivista è aperta e lo schermo è acceso, conta i secondi
+     passati su ogni pagina. Ogni 15 secondi, quando si chiude la rivista
+     e quando l'app va in background li manda al server
+     (funzione registra_lettura), che fa i controlli anti-frode.
+     Non cambia nulla di ciò che vede l'utente.
+     L'app chiama MC.letture.inizia(numeroId, totalePagine, stato), dove
+     stato() restituisce { attivo: true/false, pagina: n }.
+     ===================================================================== */
+  const letture = (function(){
+    let sess = null, timer = null, inVolo = false;
+
+    function piattaforma(){
+      try{
+        const C = window.Capacitor;
+        if(C && C.isNativePlatform && C.isNativePlatform()){
+          const p = C.getPlatform ? C.getPlatform() : '';
+          if(p === 'ios' || p === 'android') return p;
+        }
+      }catch(e){}
+      return 'web';
+    }
+    function nuovoId(){
+      try{ if(window.crypto && crypto.randomUUID) return crypto.randomUUID(); }catch(e){}
+      return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c){
+        const r = Math.random() * 16 | 0; return (c === 'x' ? r : (r & 3 | 8)).toString(16);
+      });
+    }
+    function totaleInAttesa(){ let t = 0; for(const k in sess.pend) t += sess.pend[k]; return t; }
+
+    async function invia(){
+      if(!sess || inVolo || !sb || !utente) return;
+      const tot = totaleInAttesa();
+      if(tot <= 0 && sess.inviataMax >= sess.max) return;
+      const pagine = sess.pend; sess.pend = {};
+      const s = sess; inVolo = true;
+      try{
+        const { data, error } = await sb.rpc('registra_lettura', {
+          p_sessione: s.id, p_numero_id: String(s.numero), p_pagine: pagine,
+          p_pagina_max: s.max, p_totale: s.totale || null, p_piattaforma: piattaforma()
+        });
+        if(error) throw error;
+        s.inviataMax = Math.max(s.inviataMax, s.max);
+        /* se il server non ha accettato nulla (invio troppo ravvicinato), i secondi tornano da parte */
+        if(!data && tot > 0){ for(const k in pagine) s.pend[k] = (s.pend[k] || 0) + pagine[k]; }
+      }catch(e){
+        for(const k in pagine) s.pend[k] = (s.pend[k] || 0) + pagine[k];
+      }finally{ inVolo = false; }
+    }
+
+    function giro(){
+      if(!sess) return;
+      let st = null;
+      try{ st = sess.stato(); }catch(e){}
+      const visibile = document.visibilityState !== 'hidden';
+      if(st && st.attivo && visibile && st.pagina > 0){
+        sess.pend[st.pagina] = (sess.pend[st.pagina] || 0) + 1;
+        sess.max = Math.max(sess.max, st.pagina);
+        sess.daUltimo++;
+        sess.eraAttivo = true;
+        if(sess.daUltimo >= 15){ sess.daUltimo = 0; invia(); }
+      }else if(sess.eraAttivo){
+        /* ha chiuso la rivista o l'app è andata in background: mando subito */
+        sess.eraAttivo = false; sess.daUltimo = 0; invia();
+      }
+    }
+
+    function inizia(numeroId, totale, stato){
+      if(sess) invia();
+      if(!numeroId || typeof stato !== 'function') return;
+      sess = { id: nuovoId(), numero: numeroId, totale: totale || 0, stato: stato,
+               pend: {}, max: 0, inviataMax: 0, daUltimo: 0, eraAttivo: false };
+      if(!timer){
+        timer = setInterval(giro, 1000);
+        document.addEventListener('visibilitychange', function(){ if(document.visibilityState === 'hidden') invia(); });
+        window.addEventListener('pagehide', function(){ invia(); });
+      }
+    }
+
+    return { inizia, invia };
+  })();
+
   /* ---------- interfaccia pubblica ---------- */
   return {
     init, client, utenteCorrente, profiloCorrente, caricaProfilo, abbonato,
@@ -2033,7 +2118,7 @@ const MC = (function(){
     assicuraSessioneEsterna: assicuraSessione,
     account, consensi, contenuti, audio, preferiti, magazine, feed,
     sfide, compagno, moderazione, diario, obiettivi, webinar, abbonamento, referral, statistiche, aspetto, promozioni,
-    autori, ascolti, creatore
+    autori, ascolti, creatore, letture
   };
 })();
 

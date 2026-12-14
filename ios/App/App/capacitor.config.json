@@ -23,10 +23,11 @@
 	},
 	"packageClassList": [
 		"AppPlugin",
-		"SplashScreenPlugin",
-		"PushNotificationsPlugin",
+		"HapticsPlugin",
 		"LocalNotificationsPlugin",
-		"WidgetBridgePlugin",
-		"PurchasesPlugin"
+		"PushNotificationsPlugin",
+		"SplashScreenPlugin",
+		"PurchasesPlugin",
+		"WidgetBridgePlugin"
 	]
 }

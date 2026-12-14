@@ -291,6 +291,43 @@
       if (nuove.length) { try { await p.schedule({ notifications: nuove }); } catch (e) {} }
     },
 
+    /* Creator Ecosystem · passo 3: avvisi dei professionisti seguiti.
+       Contenuti (audio/percorso) con data di uscita futura di chi l'utente segue.
+       Notifica alle 09:30 del giorno di uscita. Max 8. Numeri 5000-5999. */
+    programmaSeguiti: async function (items) {
+      var p = plugin();
+      if (!p || !eApp()) return;
+      var validi = (items || [])
+        .filter(function (x) { return x && x.data_uscita; })
+        .map(function (x) { return { x: x, when: dataRomaDaStringa(x.data_uscita, 9, 30) }; })
+        .filter(function (o) { return o.when.getTime() > Date.now() + 60000; })
+        .sort(function (a, b) { return a.when - b.when; })
+        .slice(0, 8);
+      var nuoviId = {};
+      var nuove = validi.map(function (o, i) {
+        nuoviId[String(5000 + i)] = true;
+        return {
+          id: 5000 + i,
+          title: 'Nuovo da ' + (o.x.autore || 'un autore che segui'),
+          body: '"' + (o.x.titolo || '') + '" è disponibile da oggi. ' + (o.x.tipo === 'percorso' ? 'Inizia il percorso.' : 'Ascoltalo ora.'),
+          schedule: { at: o.when, allowWhileIdle: true },
+          channelId: CANALE,
+          smallIcon: 'ic_stat_icon',
+          extra: { tipo: 'novita', di: o.x.tipo || 'audio', titolo: o.x.titolo || '' }
+        };
+      });
+      if (nuove.length) { try { await p.schedule({ notifications: nuove }); } catch (e) {} }
+      /* tolgo gli avvisi rimasti di autori non più seguiti o contenuti spostati */
+      try {
+        var inCoda = await p.getPending();
+        var vecchie = (inCoda && inCoda.notifications || []).filter(function (x) {
+          var n = parseInt(x.id, 10);
+          return n >= 5000 && n < 6000 && !nuoviId[String(n)];
+        }).map(function (x) { return { id: parseInt(x.id, 10) }; });
+        if (vecchie.length) await p.cancel({ notifications: vecchie });
+      } catch (e) {}
+    },
+
     /* Promemoria sfide: 1 giorno prima della chiusura iscrizioni, alle 10:00.
        Programma al massimo le 5 sfide con chiusura futura più vicina. */
     programmaSfide: async function (sfide) {

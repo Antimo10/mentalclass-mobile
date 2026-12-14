@@ -1437,6 +1437,8 @@ const MC = (function(){
   /* =====================================================================
      REFERRAL
      ===================================================================== */
+  /* indirizzo pubblico della webapp: serve ai link condivisi dall'app */
+  const SITO_PUBBLICO = 'https://www.mentalclass.it';
   const CHIAVE_INVITO = 'mc_invito';
 
   const referral = {
@@ -1512,7 +1514,10 @@ const MC = (function(){
       return { inviti: data || [], validi };
     },
     linkInvito(codice){
-      const base = window.location.origin + window.location.pathname;
+      /* nell'app sul telefono l'indirizzo è interno (capacitor://): il link
+         condiviso deve puntare sempre al sito pubblico */
+      const web = /^https?:/i.test(window.location.protocol);
+      const base = web ? (window.location.origin + window.location.pathname) : (SITO_PUBBLICO + '/app.html');
       return base + '?invito=' + encodeURIComponent(codice);
     },
 
@@ -1678,8 +1683,348 @@ const MC = (function(){
         .maybeSingle();
       if(error) return null;
       return data || null;
+    },
+
+    /* ---- Creator Ecosystem · passo 3: profilo completo e "Segui" ---- */
+    _conFoto(c){
+      if(!c) return null;
+      c.foto_url = null;
+      if(c.foto_path){
+        try{ const r = sb.storage.from('pubblico').getPublicUrl(c.foto_path); c.foto_url = r && r.data ? r.data.publicUrl : null; }catch(e){}
+      }
+      return c;
+    },
+
+    /* profilo pubblico dal nome scritto negli audio (null se non esiste) */
+    async profilo(nome){
+      if(!nome || !sb) return null;
+      const pulito = String(nome).trim().replace(/[\\%_]/g, function(x){ return '\\' + x; });
+      const { data, error } = await sb.from('creator_pubblici').select('*').ilike('nome_pubblico', pulito).limit(1);
+      if(error || !data || !data.length) return null;
+      return autori._conFoto(data[0]);
+    },
+
+    /* passo 6: profilo dall'indirizzo pubblico (es. "sara-verdi") */
+    async perSlug(slug){
+      if(!slug || !sb) return null;
+      const { data, error } = await sb.from('creator_pubblici').select('*').eq('slug', String(slug).toLowerCase()).maybeSingle();
+      return (error || !data) ? null : autori._conFoto(data);
+    },
+
+    /* passo 6: link alla pagina pubblica del professionista (con il codice invito, se c'è) */
+    linkProfilo(slug, codiceInvito){
+      if(!slug) return SITO_PUBBLICO;
+      return SITO_PUBBLICO + '/autore.html?slug=' + encodeURIComponent(slug) +
+        (codiceInvito ? '&invito=' + encodeURIComponent(codiceInvito) : '');
+    },
+
+    /* lo seguo? */
+    async seguo(creatorId){
+      if(!utente || !creatorId) return false;
+      const { data, error } = await sb.from('creator_follower').select('creator_id')
+        .eq('user_id', utente.id).eq('creator_id', creatorId).maybeSingle();
+      return !error && !!data;
+    },
+
+    async segui(creatorId){
+      if(!utente) throw new Error('Accedi per seguire');
+      const { error } = await sb.from('creator_follower').insert({ user_id: utente.id, creator_id: creatorId });
+      if(error && error.code !== '23505') throw error;   /* 23505 = lo seguivo già */
+      return true;
+    },
+
+    async smettiDiSeguire(creatorId){
+      if(!utente) return false;
+      const { error } = await sb.from('creator_follower').delete()
+        .eq('user_id', utente.id).eq('creator_id', creatorId);
+      if(error) throw error;
+      return true;
+    },
+
+    /* i professionisti che seguo, con il loro profilo pubblico */
+    async seguiti(){
+      if(!utente) return [];
+      const { data, error } = await sb.from('creator_follower').select('creator_id, creato_il')
+        .eq('user_id', utente.id).order('creato_il', { ascending:false });
+      if(error || !data || !data.length) return [];
+      const ids = data.map(function(r){ return r.creator_id; });
+      const ris = await sb.from('creator_pubblici').select('*').in('id', ids);
+      if(ris.error || !ris.data) return [];
+      const perId = {};
+      ris.data.forEach(function(c){ perId[c.id] = autori._conFoto(c); });
+      return ids.map(function(id){ return perId[id]; }).filter(Boolean);
     }
   };
+
+  /* =====================================================================
+     AREA PROFESSIONISTA (Creator Ecosystem · passo 4)
+     Il professionista prepara i contenuti e li invia in revisione.
+     Tutte le regole (chi può fare cosa, in quale stato) stanno sul server.
+     ===================================================================== */
+  const creatore = {
+    _mio: undefined,
+
+    /* il mio profilo da professionista attivo, o null */
+    async mio(forza){
+      if(!utente || !sb) return null;
+      if(this._mioUid !== utente.id){ this._mio = undefined; this._mioUid = utente.id; }   /* cambio account */
+      if(this._mio !== undefined && !forza) return this._mio;
+      try{
+        const { data, error } = await sb.rpc('mio_creator');
+        if(error) throw error;
+        const riga = Array.isArray(data) ? (data[0] || null) : (data || null);
+        this._mio = riga ? autori._conFoto(riga) : null;
+      }catch(e){ this._mio = null; }
+      return this._mio;
+    },
+
+    _nuovoNome(file){
+      const est = (String(file && file.name || '').split('.').pop() || 'bin').toLowerCase().replace(/[^a-z0-9]/g, '') || 'bin';
+      let id;
+      try{ id = crypto.randomUUID(); }catch(e){ id = Date.now().toString(36) + Math.random().toString(36).slice(2); }
+      return id + '.' + est;
+    },
+
+    /* carica un file (audio o copertina) nella mia cartella protetta */
+    async caricaFile(file, suAvanzamento){
+      const me = await this.mio(); if(!me) throw new Error('Non sei abilitato come professionista');
+      const percorso = me.id + '/' + this._nuovoNome(file);
+      if(suAvanzamento) suAvanzamento(10);
+      const { error } = await sb.storage.from('creator-invii').upload(percorso, file, { upsert:false, contentType: file.type || undefined });
+      if(error) throw error;
+      if(suAvanzamento) suAvanzamento(100);
+      return percorso;
+    },
+
+    /* link temporaneo per riascoltare un mio file */
+    async urlFile(percorso){
+      if(!percorso) return null;
+      const { data, error } = await sb.storage.from('creator-invii').createSignedUrl(percorso, 3600);
+      return error ? null : data.signedUrl;
+    },
+
+    async rimuoviFile(percorso){
+      if(!percorso) return;
+      try{ await sb.storage.from('creator-invii').remove([percorso]); }catch(e){}
+    },
+
+    /* aggiorna il mio profilo pubblico (foto facoltativa) */
+    async aggiornaProfilo(campi, fileFoto){
+      const me = await this.mio(); if(!me) throw new Error('Non sei abilitato come professionista');
+      let fotoPath = null;
+      if(fileFoto){
+        fotoPath = 'creator/' + me.id + '/' + this._nuovoNome(fileFoto);
+        const up = await sb.storage.from('pubblico').upload(fotoPath, fileFoto, { upsert:true, contentType: fileFoto.type || undefined });
+        if(up.error) throw up.error;
+      }
+      const { error } = await sb.rpc('creator_aggiorna_profilo', {
+        p_titolo: campi.titolo || null, p_bio: campi.bio || null,
+        p_sito_url: campi.sito_url || null, p_instagram: campi.instagram || null,
+        p_foto_path: fotoPath
+      });
+      if(error) throw error;
+      return this.mio(true);
+    },
+
+    /* salva una bozza (invia=false) o la manda in revisione (invia=true) */
+    async salva(d, invia){
+      const { data, error } = await sb.rpc('creator_salva_contenuto', {
+        p_id: d.id || null, p_tipo: d.tipo || 'audio', p_titolo: d.titolo || '',
+        p_sottotitolo: d.sottotitolo || null, p_descrizione: d.descrizione || null,
+        p_categoria_id: d.categoria_id || null, p_sottocategoria_id: d.sottocategoria_id || null,
+        p_percorso_proposto: d.percorso_proposto || null,
+        p_giorno_proposto: d.giorno_proposto ? parseInt(d.giorno_proposto, 10) : null,
+        p_audio_path: d.audio_path || null, p_copertina_path: d.copertina_path || null,
+        p_durata_sec: d.durata_sec || null,
+        p_dich_originale: !!d.dich_originale, p_dich_pubblicazione: !!d.dich_pubblicazione,
+        p_dich_non_clinico: !!d.dich_non_clinico, p_invia: !!invia
+      });
+      if(error){
+        const m = String(error.message || '');
+        const testi = {
+          NON_CREATOR: 'Il tuo account non è abilitato come professionista.',
+          TITOLO_MANCANTE: 'Scrivi il titolo.',
+          AUDIO_MANCANTE: 'Carica il file audio prima di inviare.',
+          DICHIARAZIONI_MANCANTI: 'Per inviare servono tutte e tre le dichiarazioni.',
+          NON_MODIFICABILE: 'Questo contenuto è già in revisione o pubblicato: non si può modificare.',
+          FILE_NON_VALIDO: 'File non valido: ricaricalo.'
+        };
+        const chiave = Object.keys(testi).find(function(k){ return m.indexOf(k) !== -1; });
+        throw new Error(chiave ? testi[chiave] : m);
+      }
+      return data;
+    },
+
+    async elenco(){
+      const me = await this.mio(); if(!me) return [];
+      const { data, error } = await sb.from('contenuti_creator').select('*')
+        .eq('creator_id', me.id).order('aggiornato_il', { ascending:false });
+      return error ? [] : (data || []);
+    },
+
+    async eliminaBozza(id){
+      const { error } = await sb.rpc('creator_elimina_bozza', { p_id: id });
+      if(error) throw new Error('Si possono eliminare solo le bozze.');
+    },
+
+    /* passo 5: le mie statistiche (solo aggregate, dal server) */
+    async statistiche(giorni){
+      const { data, error } = await sb.rpc('mie_statistiche_creator', { p_giorni: giorni || 30 });
+      if(error) throw error;
+      return data;
+    },
+
+    /* passo 5: barra di avanzamento del programma */
+    async programma(){
+      const { data, error } = await sb.from('programma_creator').select('avanzamento,messaggio').eq('id', 1).maybeSingle();
+      return error ? null : data;
+    },
+
+    /* passo 5: quante risposte della redazione non ho ancora visto */
+    async novita(){
+      const me = await this.mio(); if(!me) return 0;
+      let visto = 0;
+      try{ visto = parseInt(window.localStorage.getItem('mc_cr_visto_' + me.id) || '0', 10) || 0; }catch(e){}
+      const { data, error } = await sb.from('contenuti_creator').select('revisionato_il')
+        .eq('creator_id', me.id).not('revisionato_il', 'is', null);
+      if(error || !data) return 0;
+      return data.filter(function(r){ return new Date(r.revisionato_il).getTime() > visto; }).length;
+    },
+
+    segnaVisto(){
+      const me = this._mio; if(!me) return;
+      try{ window.localStorage.setItem('mc_cr_visto_' + me.id, String(Date.now())); }catch(e){}
+    },
+
+    /* categorie e sottocategorie per il modulo */
+    async categorie(){
+      const [c, s] = await Promise.all([
+        sb.from('categorie').select('id,nome').order('ordine'),
+        sb.from('sottocategorie').select('id,nome,categoria_id').order('ordine')
+      ]);
+      return { categorie: c.data || [], sottocategorie: s.data || [] };
+    }
+  };
+
+  /* =====================================================================
+     REGISTRO DEGLI ASCOLTI (Creator Ecosystem · passo 1)
+     ---------------------------------------------------------------------
+     Si collega da solo al player (#audio-vero) e misura i secondi
+     ascoltati DAVVERO: conta solo l'avanzamento normale della riproduzione,
+     non i salti avanti/indietro. Ogni 15 secondi, alla pausa, alla fine e
+     quando l'app va in background manda i secondi al server
+     (funzione registra_ascolto), che fa i controlli anti-frode.
+     Se la rete manca, i secondi restano da parte e partono alla volta dopo.
+     Non cambia nulla di ciò che vede l'utente.
+     ===================================================================== */
+  const ascolti = (function(){
+    let el = null, sess = null, timer = null, inVolo = false;
+
+    function piattaforma(){
+      try{
+        const C = window.Capacitor;
+        if(C && C.isNativePlatform && C.isNativePlatform()){
+          const p = C.getPlatform ? C.getPlatform() : '';
+          if(p === 'ios' || p === 'android') return p;
+        }
+      }catch(e){}
+      return 'web';
+    }
+    function audioCorrente(){
+      try{
+        const st = window.state;
+        return (st && st.playerCtx && st.playerCtx.id) ? String(st.playerCtx.id) : null;
+      }catch(e){ return null; }
+    }
+    function nuovoId(){
+      try{ return crypto.randomUUID(); }
+      catch(e){
+        return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c){
+          const r = Math.random() * 16 | 0; return (c === 'x' ? r : (r & 0x3 | 0x8)).toString(16);
+        });
+      }
+    }
+    function apri(id){
+      sess = { id: nuovoId(), audioId: id, daInviare: 0, ultimo: null, posMax: 0, posInviata: -1,
+               durata: 0, avviata: false, finita: false };
+    }
+
+    async function invia(){
+      if(!sess || !sb || !utente) return;
+      if(inVolo){ if(sess.finita) setTimeout(invia, 1500); return; }
+      const s = sess;
+      const secondi = Math.floor(s.daInviare);
+      const pos = Math.floor(s.posMax);
+      if(s.avviata && secondi < 1 && pos <= s.posInviata) return;   /* niente di nuovo */
+      inVolo = true;
+      s.daInviare -= secondi;
+      try{
+        const { data, error } = await sb.rpc('registra_ascolto', {
+          p_sessione: s.id, p_audio_id: s.audioId, p_secondi: secondi,
+          p_posizione: Math.floor(s.posMax), p_durata: Math.floor(s.durata || 0),
+          p_piattaforma: piattaforma()
+        });
+        if(error) throw error;
+        s.avviata = true;
+        s.posInviata = pos;
+        const accettati = (typeof data === 'number') ? data : secondi;
+        if(accettati < secondi) s.daInviare += (secondi - accettati);   /* li rimanda dopo */
+        if(s.finita && s.daInviare < 1 && sess === s) sess = null;       /* sessione chiusa */
+      }catch(e){
+        s.daInviare += secondi;   /* rete assente o errore: riprovo al prossimo giro */
+      }finally{
+        inVolo = false;
+      }
+    }
+
+    function suTempo(){
+      const id = audioCorrente();
+      if(!id) return;
+      if(!sess || sess.audioId !== id){ invia(); apri(id); }
+      if(sess.finita) return;
+      const t = el.currentTime || 0;
+      if(sess.ultimo !== null && !el.paused){
+        const d = t - sess.ultimo;
+        if(d > 0 && d < 2.5) sess.daInviare += d;   /* solo riproduzione normale, niente salti */
+      }
+      sess.ultimo = t;
+      if(t > sess.posMax) sess.posMax = t;
+      if(el.duration && isFinite(el.duration)) sess.durata = el.duration;
+    }
+
+    function collega(){
+      if(el) return;
+      el = document.getElementById('audio-vero');
+      if(!el) return;
+      el.addEventListener('play', function(){
+        const id = audioCorrente();
+        if(!id) return;
+        if(!sess || sess.audioId !== id || sess.finita){ apri(id); }
+        sess.ultimo = el.currentTime || 0;
+        invia();   /* registra l'avvio */
+      });
+      el.addEventListener('timeupdate', suTempo);
+      el.addEventListener('seeking', function(){ if(sess) sess.ultimo = null; });
+      el.addEventListener('pause', function(){ if(sess) sess.ultimo = null; invia(); });
+      el.addEventListener('ended', function(){
+        if(!sess) return;
+        sess.posMax = Math.max(sess.posMax, sess.durata || 0);
+        sess.ultimo = null;
+        sess.finita = true;   /* dopo l'ultimo invio, un nuovo ascolto sarà una nuova sessione */
+        invia();
+      });
+      document.addEventListener('visibilitychange', function(){ if(document.hidden) invia(); });
+      window.addEventListener('pagehide', function(){ invia(); });
+      timer = setInterval(function(){ if(sess) invia(); }, 15000);
+    }
+
+    if(typeof document !== 'undefined'){
+      if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', collega);
+      else setTimeout(collega, 0);
+    }
+
+    return { collega, invia };
+  })();
 
   /* ---------- interfaccia pubblica ---------- */
   return {
@@ -1688,7 +2033,7 @@ const MC = (function(){
     assicuraSessioneEsterna: assicuraSessione,
     account, consensi, contenuti, audio, preferiti, magazine, feed,
     sfide, compagno, moderazione, diario, obiettivi, webinar, abbonamento, referral, statistiche, aspetto, promozioni,
-    autori
+    autori, ascolti, creatore
   };
 })();
 

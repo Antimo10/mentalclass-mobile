@@ -2,6 +2,7 @@
 <html lang="it">
 <head>
 <meta charset="UTF-8">
+<script>try{var mcA=new URLSearchParams(location.search).get('autore');if(mcA)sessionStorage.setItem('mc_autore',mcA);}catch(e){}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <script id="mc-android-viewport">try{if(window.Capacitor&&Capacitor.getPlatform&&Capacitor.getPlatform()==='android'){var mv=document.querySelector('meta[name=viewport]');mv.setAttribute('content',mv.getAttribute('content').replace(/,\s*viewport-fit=cover/,''));document.documentElement.classList.add('android');}}catch(e){}</script>
 <meta name="theme-color" content="#052c31">
@@ -1061,6 +1062,50 @@
 .perc-hero{ border-radius:26px; padding:34px 30px; background:radial-gradient(circle at 12% 0%, rgba(194,232,62,.16), transparent 45%), linear-gradient(150deg,#0e5b66,#052c31); border:1px solid rgba(241,237,226,.12); display:flex; gap:26px; align-items:center; flex-wrap:wrap; margin-bottom:26px; }
 /* --- pagina profilo autore --- */
 .autore-hero{ border-radius:26px; padding:30px; background:radial-gradient(circle at 12% 0%, rgba(194,232,62,.16), transparent 45%), linear-gradient(150deg,#0e5b66,#052c31); border:1px solid rgba(241,237,226,.12); display:flex; gap:22px; align-items:center; flex-wrap:wrap; margin-bottom:20px; }
+#s-creator .field select, #s-creator .field textarea{ width:100%; border:1px solid var(--pane-b); background:rgba(0,0,0,.15); border-radius:13px; padding:14px 15px; font-size:14px; font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif; color:var(--cream); box-sizing:border-box; }
+#s-creator .field select{ -webkit-appearance:none; appearance:none; background-image:linear-gradient(45deg,transparent 50%,var(--lime) 50%),linear-gradient(135deg,var(--lime) 50%,transparent 50%); background-position:calc(100% - 20px) 50%,calc(100% - 15px) 50%; background-size:5px 5px,5px 5px; background-repeat:no-repeat; padding-right:40px; }
+#s-creator .field select option{ background:#0A2E34; color:var(--cream); }
+#s-creator .field textarea{ resize:vertical; min-height:96px; line-height:1.5; }
+#s-creator .field select:focus, #s-creator .field textarea:focus{ outline:none; border-color:var(--lime); }
+#s-creator .field input[type=file]{ font-size:13px; }
+.cr-kpi{ display:grid; grid-template-columns:repeat(2,1fr); gap:10px; margin-bottom:12px; }
+.cr-kpi div{ background:rgba(0,0,0,.18); border:1px solid rgba(241,237,226,.09); border-radius:16px; padding:14px 16px; }
+.cr-kpi b{ display:block; font-size:26px; font-weight:800; color:var(--cream); line-height:1.1; }
+.cr-kpi span{ font-size:11.5px; color:var(--tx-mut); }
+.cr-barre{ display:flex; align-items:flex-end; gap:3px; height:90px; margin-top:10px; }
+.cr-barre i{ flex:1; background:var(--lime); border-radius:3px 3px 0 0; min-height:2px; opacity:.85; }
+.cr-prog{ height:10px; border-radius:100px; background:rgba(241,237,226,.1); overflow:hidden; margin:10px 0 8px; }
+.cr-prog i{ display:block; height:100%; background:var(--lime); border-radius:100px; }
+.cr-riga{ display:flex; justify-content:space-between; gap:10px; padding:10px 0; border-bottom:1px solid rgba(241,237,226,.07); font-size:13px; color:var(--cream); }
+.cr-riga:last-child{ border-bottom:none; }
+.cr-dot{ display:inline-block; width:9px; height:9px; border-radius:50%; background:var(--lime); margin-left:8px; box-shadow:0 0 0 3px rgba(194,232,62,.2); }
+.cr-tabs{ display:flex; gap:8px; flex-wrap:wrap; margin:4px 0 18px; }
+.cr-tab{ border:1px solid rgba(241,237,226,.14); background:transparent; color:var(--cream); font:inherit; font-size:13px; font-weight:700; padding:9px 16px; border-radius:100px; cursor:pointer; }
+.cr-tab.on{ background:var(--lime); color:#052c31; border-color:var(--lime); }
+.cr-pane{ display:none; }
+.cr-pane.on{ display:block; }
+.cr-card{ background:rgba(0,0,0,.18); border:1px solid rgba(241,237,226,.09); border-radius:18px; padding:16px 18px; margin-bottom:12px; }
+.cr-card h4{ margin:0 0 4px; font-size:15px; color:var(--cream); }
+.cr-meta{ font-size:12px; color:var(--tx-mut); }
+.cr-stato{ display:inline-block; font-size:10.5px; font-weight:800; letter-spacing:.06em; text-transform:uppercase; padding:4px 10px; border-radius:100px; background:rgba(241,237,226,.1); color:var(--cream); }
+.cr-stato.inviato{ background:rgba(194,232,62,.16); color:var(--lime); }
+.cr-stato.pubblicato{ background:var(--lime); color:#052c31; }
+.cr-stato.da_correggere, .cr-stato.rifiutato, .cr-stato.sospeso{ background:rgba(255,140,110,.16); color:#ffb39e; }
+.cr-nota{ margin-top:10px; padding:10px 12px; border-radius:12px; background:rgba(255,140,110,.1); border:1px solid rgba(255,140,110,.25); font-size:13px; line-height:1.5; color:var(--cream); }
+.cr-azioni{ display:flex; gap:10px; margin-top:12px; flex-wrap:wrap; }
+.cr-btn{ border:1px solid rgba(241,237,226,.18); background:transparent; color:var(--cream); font:inherit; font-size:13px; font-weight:700; padding:9px 16px; border-radius:100px; cursor:pointer; }
+.cr-btn.lime{ background:var(--lime); color:#052c31; border-color:var(--lime); }
+.cr-chk{ display:flex; gap:10px; align-items:flex-start; font-size:13px; line-height:1.5; color:var(--cream); margin:0 0 10px; cursor:pointer; }
+.cr-chk input{ width:18px !important; height:18px; flex-shrink:0; margin-top:2px; accent-color:#C2E83E; }
+.cr-reg p, .cr-reg li{ font-size:13.5px; line-height:1.6; color:var(--cream); }
+.cr-reg h4{ margin:18px 0 6px; color:var(--lime); font-size:13px; letter-spacing:.06em; text-transform:uppercase; }
+.btn-segui{ border:none; cursor:pointer; font:inherit; font-weight:800; font-size:13px; letter-spacing:.02em; padding:10px 22px; border-radius:100px; background:var(--lime); color:#052c31; transition:transform .15s; }
+.btn-segui:active{ transform:scale(.96); }
+.btn-segui.on{ background:transparent; color:var(--lime); box-shadow:inset 0 0 0 1.5px var(--lime); }
+.autore-link a{ color:var(--lime); text-decoration:none; font-weight:700; font-size:13px; margin-right:16px; }
+.seg-row{ display:flex; gap:12px; align-items:center; padding:12px 0; border-bottom:1px solid rgba(241,237,226,.08); cursor:pointer; }
+.seg-row:last-child{ border-bottom:none; }
+.seg-av{ width:44px; height:44px; border-radius:50%; flex-shrink:0; background:#0e5b66 center/cover no-repeat; display:flex; align-items:center; justify-content:center; font-weight:800; color:var(--lime); text-transform:uppercase; }
 .autore-av{ width:96px; height:96px; border-radius:50%; flex-shrink:0; background:radial-gradient(circle at 30% 25%, #2a7d8a, #08444C 72%); display:flex; align-items:center; justify-content:center; font-family:'MCDisplay',Impact,'Arial Narrow',sans-serif; font-size:40px; color:var(--lime); box-shadow:0 18px 40px -14px rgba(0,0,0,.6); text-transform:uppercase; }
 .autore-link{ cursor:pointer; text-decoration:underline; text-underline-offset:2px; transition:color .15s; }
 .autore-link:hover{ color:var(--lime); }
@@ -2967,16 +3012,130 @@ document.addEventListener('DOMContentLoaded', function(){
         <div class="autore-hero">
           <div class="autore-av" id="autore-av">A</div>
           <div style="flex:1;min-width:200px;">
-            <span class="trend" style="position:static;display:inline-block;background:rgba(194,232,62,.16);color:var(--lime);font-size:10px;font-weight:800;letter-spacing:.08em;padding:5px 11px;border-radius:100px;">VOCE MENTALCLASS</span>
+            <span class="trend" id="autore-etichetta" style="position:static;display:inline-block;background:rgba(194,232,62,.16);color:var(--lime);font-size:10px;font-weight:800;letter-spacing:.08em;padding:5px 11px;border-radius:100px;">VOCE MENTALCLASS</span>
             <h2 id="autore-nome" style="margin:8px 0 4px;">Autore</h2>
+            <p class="desc" id="autore-titolo" style="margin:0 0 4px;color:var(--cream);display:none;"></p>
             <p class="desc" id="autore-conta" style="margin:0;">I contenuti di questa persona.</p>
+            <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:14px;">
+              <button class="btn-segui" id="autore-segui" onclick="toggleSeguiAutore()" style="display:none;">Segui</button>
+              <button class="btn-condividi-autore" id="autore-condividi" onclick="condividiProfiloAutore()" style="display:none;" aria-label="Condividi il profilo"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg></button>
+              <span id="autore-follower" style="font-size:12.5px;color:var(--tx-mut);"></span>
+            </div>
+            <div class="autore-link" id="autore-link" style="margin-top:12px;display:none;"></div>
           </div>
         </div>
         <p class="desc" id="autore-bio" style="margin:0 0 8px;display:none;"></p>
         <div class="row-title" style="margin-top:8px;">Audio</div>
-        <div class="a-row" id="autore-audio" style="flex-wrap:wrap;"></div>
+        <div class="a-row p6-cascata" id="autore-audio" style="flex-wrap:wrap;"></div>
         <div class="row-title" id="autore-perc-tit" style="margin-top:20px;display:none;">Percorsi</div>
-        <div class="a-row" id="autore-percorsi" style="flex-wrap:wrap;"></div>
+        <div class="a-row p6-cascata" id="autore-percorsi" style="flex-wrap:wrap;"></div>
+      </section>
+
+      <!-- AREA PROFESSIONISTA (Creator Ecosystem · passo 4) -->
+      <section class="app-screen" id="s-creator" style="display:none;">
+        <div class="mr-head" style="margin-bottom:16px;">
+          <div class="bk" onclick="goScreen('profilo')">‹ Indietro</div>
+          <div class="pg">Area professionista</div>
+        </div>
+        <h2 id="cr-ciao" style="margin:0 0 4px;">Ciao</h2>
+        <p class="desc" style="margin:0 0 16px;">Prepara i tuoi contenuti e inviali in revisione. Dopo l'approvazione escono nell'app, nella loro categoria.</p>
+        <div class="cr-tabs">
+          <button class="cr-tab on" data-t="lista" onclick="creatorTab('lista')">I miei contenuti</button>
+          <button class="cr-tab" data-t="stat" onclick="creatorTab('stat')">Statistiche</button>
+          <button class="cr-tab" data-t="form" onclick="nuovoContenutoCreator()">Nuovo contenuto</button>
+          <button class="cr-tab" data-t="profilo" onclick="creatorTab('profilo')">Il mio profilo</button>
+          <button class="cr-tab" data-t="regole" onclick="creatorTab('regole')">Regolamento</button>
+        </div>
+
+        <div class="cr-pane on" id="cr-p-lista"><div id="cr-lista" class="p6-cascata"></div></div>
+
+        <div class="cr-pane" id="cr-p-stat">
+          <div class="cr-card" id="cr-prog-card" style="display:none;">
+            <h4>Programma di remunerazione</h4>
+            <div class="cr-prog"><i id="cr-prog-bar" style="width:0%"></i></div>
+            <div class="cr-meta" id="cr-prog-msg"></div>
+          </div>
+          <div id="cr-stat-box"><p class="cr-meta">Carico…</p></div>
+          <div class="cr-card">
+            <h4>Porta nuovi iscritti</h4>
+            <p class="cr-meta" style="margin:0 0 10px;">Chi si iscrive con il tuo link viene contato a tuo nome. Più iscritti arrivano, prima parte il programma.</p>
+            <div class="cr-riga"><span>Iscritti arrivati con il tuo link</span><b id="cr-inv-num">—</b></div>
+            <div class="cr-riga"><span style="white-space:nowrap;margin-right:14px;">Il tuo link</span><span id="cr-inv-link" style="color:var(--lime);word-break:break-all;text-align:right;">—</span></div>
+            <div class="cr-anteprima" id="cr-anteprima" onclick="condividiCardCreator()" title="Condividi la tua card">
+              <div class="cr-anteprima-box p6-sk" id="cr-anteprima-box"><img id="cr-anteprima-img" alt="Anteprima della tua card" style="display:none;"></div>
+              <div><b style="display:block;color:var(--cream);font-size:14px;">La tua card</b><span class="cr-meta">Pronta da pubblicare nelle storie o nel feed. Toccala per condividerla.</span></div>
+            </div>
+            <div class="cr-azioni">
+              <button class="cr-btn lime" onclick="condividiLinkCreator()">Condividi il link</button>
+              <button class="cr-btn" id="cr-card-btn" onclick="condividiCardCreator()">Condividi la tua card</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="cr-pane" id="cr-p-form">
+          <div class="cr-card">
+            <h4 id="cr-form-tit">Nuovo contenuto</h4>
+            <div id="cr-form-nota" class="cr-nota" style="display:none;margin-bottom:14px;"></div>
+            <div class="field"><label>Tipo</label>
+              <select id="cr-tipo" onchange="crTipoCambiato()"><option value="audio">Audio singolo</option><option value="lezione">Lezione di un percorso</option></select></div>
+            <div class="field"><label>Titolo</label><input type="text" id="cr-titolo" maxlength="90" placeholder="Es. Lucidità prima della gara"></div>
+            <div class="field"><label>Sottotitolo (facoltativo)</label><input type="text" id="cr-sottotitolo" maxlength="120"></div>
+            <div class="field"><label>Descrizione</label><textarea id="cr-desc" rows="4" placeholder="Di cosa parla e cosa porta a casa chi ascolta"></textarea></div>
+            <div class="field"><label>Categoria</label><select id="cr-cat" onchange="crCategoriaCambiata()"><option value="">— scegli —</option></select></div>
+            <div class="field"><label>Sottocategoria</label><select id="cr-sottocat"><option value="">— nessuna —</option></select></div>
+            <div id="cr-lezione" style="display:none;">
+              <div class="field"><label>Percorso</label><input type="text" id="cr-percorso" placeholder="Nome del percorso (nuovo o già esistente)"></div>
+              <div class="field"><label>Numero della lezione</label><input type="number" id="cr-giorno" min="1" placeholder="Es. 1"></div>
+            </div>
+            <div class="field"><label>File audio (MP3 o M4A)</label><input type="file" id="cr-file" accept="audio/*"></div>
+            <div id="cr-file-stato" class="cr-meta" style="margin:-6px 0 14px;"></div>
+            <div class="field"><label>Copertina (facoltativa)</label><input type="file" id="cr-cop" accept="image/*"></div>
+            <div id="cr-cop-stato" class="cr-meta" style="margin:-6px 0 14px;"></div>
+            <label class="cr-chk"><input type="checkbox" id="cr-d1"> Il contenuto è originale e l'ho registrato personalmente con la mia voce, senza strumenti di intelligenza artificiale.</label>
+            <label class="cr-chk"><input type="checkbox" id="cr-d2"> Autorizzo MentalClass a pubblicarlo nell'app e nella webapp, secondo l'accordo di collaborazione.</label>
+            <label class="cr-chk"><input type="checkbox" id="cr-d3"> Il contenuto non tratta temi clinici: niente diagnosi, terapie o sintomi.</label>
+            <div class="cr-azioni">
+              <button class="cr-btn" onclick="salvaContenutoCreator(false)">Salva bozza</button>
+              <button class="cr-btn lime" onclick="salvaContenutoCreator(true)">Invia in revisione</button>
+            </div>
+            <div id="cr-form-msg" class="cr-meta" style="margin-top:10px;"></div>
+          </div>
+        </div>
+
+        <div class="cr-pane" id="cr-p-profilo">
+          <div class="cr-card">
+            <h4 id="cr-prof-nome">Profilo</h4>
+            <p class="cr-meta" style="margin:0 0 14px;">Il nome pubblico lo modifica la redazione, perché è collegato ai tuoi audio.</p>
+            <div class="field"><label>Titolo professionale</label><input type="text" id="crp-titolo" maxlength="80" placeholder="Es. Mental coach sportiva"></div>
+            <div class="field"><label>Biografia</label><textarea id="crp-bio" rows="5" maxlength="900"></textarea></div>
+            <div class="field"><label>Foto</label><input type="file" id="crp-foto" accept="image/*"></div>
+            <div class="field"><label>Sito</label><input type="url" id="crp-sito" placeholder="https://"></div>
+            <div class="field"><label>Instagram</label><input type="text" id="crp-ig" placeholder="@nomeprofilo"></div>
+            <div class="cr-azioni"><button class="cr-btn lime" onclick="salvaProfiloCreator()">Salva profilo</button></div>
+            <div id="crp-msg" class="cr-meta" style="margin-top:10px;"></div>
+          </div>
+        </div>
+
+        <div class="cr-pane cr-reg" id="cr-p-regole">
+          <div class="cr-card">
+            <h4>Cosa pubblichiamo</h4>
+            <p>MentalClass allena la mente per la performance: disciplina, focus, preparazione, costanza, recupero. I contenuti hanno finalità educativa, con il registro di un mental coach sportivo.</p>
+            <h4>Il perimetro</h4>
+            <ul>
+              <li>Niente diagnosi, terapie, sintomi o temi clinici. Attacchi di panico, depressione e trauma restano fuori.</li>
+              <li>Al posto di "ansia" si dice "pressione"; al posto di "stress da curare", "carico"; al posto di "terapia", "allenamento".</li>
+              <li>Dove un tema tocca il confine sanitario, si chiude così: "Se il carico che senti va oltre la stanchezza da lavoro, la persona giusta è un professionista sanitario."</li>
+            </ul>
+            <h4>Come registrare</h4>
+            <ul>
+              <li>Con la tua voce: niente voci o testi generati con l'intelligenza artificiale.</li>
+              <li>MP3 o M4A, da 5 a 20 minuti, in una stanza silenziosa.</li>
+              <li>Niente musica coperta da diritti d'autore.</li>
+            </ul>
+            <h4>La revisione</h4>
+            <p>Ogni contenuto viene ascoltato dalla redazione prima di uscire. Puoi ricevere una richiesta di modifica con una nota: correggi e invia di nuovo. Il contenuto resta tuo; MentalClass lo pubblica secondo l'accordo di collaborazione.</p>
+          </div>
+        </div>
       </section>
 
       <section class="app-screen" id="s-percorso" style="display:none;">
@@ -3353,6 +3512,8 @@ document.addEventListener('DOMContentLoaded', function(){
               <div class="set-row"><div class="l"><svg viewBox="0 0 24 24"><path d="M9 18V6l11-2v12M9 18a3 3 0 11-3-3M20 16a3 3 0 11-3-3"/></svg>Suoni soft</div><div class="toggle" id="tog-sound" onclick="toggleSound(this)"></div></div>
               <div class="set-row" onclick="goScreen('plan')"><div class="l"><svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="10" rx="2"/><path d="M7 11V8a5 5 0 0110 0v3"/></svg>Abbonamento e pagamenti</div><span class="val">›</span></div>
               <div class="set-row" onclick="openGift()" style="cursor:pointer;display:none;"><div class="l"><svg viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="13" rx="1.5"/><path d="M3 12h18M12 8v13M12 8S9 3 6.5 4.5 8 8 12 8zM12 8s3-5 5.5-3.5S16 8 12 8z"/></svg>Regala MentalClass</div><span class="val">›</span></div>
+              <div class="set-row" id="riga-creator" onclick="apriAreaCreator()" style="cursor:pointer;display:none;"><div class="l"><svg viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V5a3 3 0 0 1 3-3zM5 11a7 7 0 0 0 14 0M12 18v4M8 22h8"/></svg>Area professionista<span class="cr-dot" id="riga-creator-dot" style="display:none;"></span></div><span class="val">›</span></div>
+              <div class="set-row" onclick="apriSeguiti()" style="cursor:pointer;"><div class="l"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M17 11l2 2 4-4"/></svg>Chi segui</div><span class="val">›</span></div>
               <div class="set-row" onclick="apriConsensi()" style="cursor:pointer;"><div class="l"><svg viewBox="0 0 24 24"><path d="M12 2l8 4v6c0 5-3.5 8-8 10-4.5-2-8-5-8-10V6z"/></svg>Privacy e consensi</div><span class="val">›</span></div>
               <div class="set-row" onclick="openLegal('termini')" style="cursor:pointer;"><div class="l"><svg viewBox="0 0 24 24"><path d="M6 2h9l5 5v15H6zM14 2v6h6M9 13h8M9 17h8"/></svg>Termini e cookie</div><span class="val">›</span></div>
                             <div class="set-row set-danger" onclick="apriEliminaAccount()" style="cursor:pointer;"><div class="l"><svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>Elimina account</div><span class="val">›</span></div>
@@ -3988,6 +4149,13 @@ document.addEventListener('DOMContentLoaded', function(){
 
 
 <!-- PRIVACY E CONSENSI (informativa marketing: consenso libero, distinto, revocabile) -->
+<!-- CHI SEGUI (Creator Ecosystem · passo 3) -->
+<div class="modal-bg" id="seguiti-bg" onclick="if(event.target===this)chiudiSeguiti()">
+  <div class="modal" style="max-width:480px;">
+    <div class="m-head"><h3 class="disp" style="margin:0;">Chi segui</h3><div class="cancel" onclick="chiudiSeguiti()">Chiudi ×</div></div>
+    <div id="seguiti-lista" class="p6-cascata" style="margin-top:6px;"></div>
+  </div>
+</div>
 <div class="modal-bg" id="consensi-bg" onclick="if(event.target===this)chiudiConsensi()">
   <div class="modal" style="max-width:480px;">
     <div class="m-head"><h3 class="disp" style="margin:0;">Privacy e consensi</h3><div class="cancel" onclick="chiudiConsensi()">Chiudi ×</div></div>
@@ -5074,6 +5242,8 @@ document.addEventListener('DOMContentLoaded', function(){
       });
       percorsi.forEach(function(p){ p.copertina_url = urlPubblicoWeb(p.copertina_path); });
       PERCORSI_DB = percorsi;
+      setTimeout(mcProgrammaSeguiti, 1500);
+      setTimeout(mcControllaCreator, 1200);
 
       var prog = {};
       (progressi || []).forEach(function(p){ prog[p.audio_id] = p; });
@@ -5329,7 +5499,646 @@ document.addEventListener('DOMContentLoaded', function(){
     if(bioEl){
       bioEl.style.display = 'none';
       bioEl.textContent = '';
-      caricaBioAutore(nome.trim());
+    }
+    caricaProfiloCompletoAutore(nome.trim());
+  }
+
+
+  /* ===================== Passo 6 · profilo pubblico e rifinitura ===================== */
+  var P6_RIDOTTO = false;
+  try{ P6_RIDOTTO = window.matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(e){}
+  var P6_INVITO = null;   /* codice invito dell'utente, preparato prima: il telefono condivide solo subito dopo il tocco */
+
+  function p6Vibra(){
+    try{
+      var H = window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.Haptics;
+      if(H && H.impact){ H.impact({ style:'LIGHT' }); return; }
+      if(navigator.vibrate) navigator.vibrate(8);
+    }catch(e){}
+  }
+  function p6Ripeti(el, classe){
+    if(!el || P6_RIDOTTO) return;
+    el.classList.remove(classe); void el.offsetWidth; el.classList.add(classe);
+    el.addEventListener('animationend', function f(){ el.classList.remove(classe); el.removeEventListener('animationend', f); });
+  }
+  function p6MostraSchermo(el, id){
+    if(!el) return;
+    el.style.display = 'block';
+    if(id !== 'reader') p6Ripeti(el, 'p6-entra');
+  }
+  /* numeri che salgono da 0 al valore */
+  function p6Conta(el){
+    var testo = (el.textContent || '').trim();
+    var m = testo.match(/^([\d.]+)(%?)$/);
+    if(!m || P6_RIDOTTO) return;
+    var fine = parseInt(m[1].replace(/\./g, ''), 10);
+    if(!fine || fine < 2) return;
+    var suff = m[2], t0 = null, dur = Math.min(1200, 500 + fine * 4);
+    function passo(t){
+      if(!t0) t0 = t;
+      var k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+      el.textContent = Math.round(fine * e).toLocaleString('it-IT') + suff;
+      if(k < 1) requestAnimationFrame(passo);
+    }
+    el.textContent = '0' + suff;
+    requestAnimationFrame(passo);
+  }
+  function p6AnimaStatistiche(box){
+    if(!box) return;
+    box.querySelectorAll('.cr-kpi b').forEach(p6Conta);
+    box.querySelectorAll('.cr-barre i').forEach(function(b, i){ b.style.animationDelay = (i * 0.018) + 's'; });
+  }
+  async function p6PreparaInvito(){
+    if(P6_INVITO || !(window.MC && MC.referral && MC.utenteCorrente && MC.utenteCorrente())) return;
+    try{ var r = await MC.referral.riepilogo(); P6_INVITO = (r && r.codice) || null; }catch(e){}
+  }
+  async function p6CondividiLink(link, titolo, testo){
+    if(navigator.share){
+      try{ await navigator.share({ title:titolo, text:testo, url:link }); return 'condiviso'; }
+      catch(e){ if(e && e.name === 'AbortError') return 'annullato'; }
+    }
+    try{ await navigator.clipboard.writeText(link); return 'copiato'; }catch(e){ return 'errore'; }
+  }
+  /* condividi il profilo di un autore (chiunque può farlo) */
+  async function condividiProfiloAutore(){
+    var m = AUTORE_APERTO;
+    if(!m || !m.profilo || !m.profilo.slug) return;
+    p6Vibra();
+    var link = MC.autori.linkProfilo(m.profilo.slug, P6_INVITO);
+    var esito = await p6CondividiLink(link, m.profilo.nome_pubblico + ' su MentalClass', 'Ascolta ' + m.profilo.nome_pubblico + ' su MentalClass');
+    if(esito === 'copiato') toast('🔗 Link al profilo copiato');
+    else if(esito === 'errore') toast('Non riesco a condividere');
+  }
+  /* link da un profilo pubblico (autore.html → app.html?autore=...): apro quel profilo appena l'app è pronta */
+  (function(){
+    var slug = null;
+    try{ slug = sessionStorage.getItem('mc_autore'); }catch(e){}
+    if(!slug) return;
+    var tentativi = 0, ultima = null, stabile = 0;
+    var giro = setInterval(async function(){
+      tentativi++;
+      if(tentativi > 600){ clearInterval(giro); return; }   /* massimo 10 minuti, il tempo di registrarsi */
+      if(!(window.MC && MC.autori && MC.autori.perSlug && MC.utenteCorrente && MC.utenteCorrente())) return;
+      if(!Object.keys(AUDIO_DB || {}).length) return;
+      if(document.querySelector('#auth.show, .onb.show, #onb.show')){ stabile = 0; return; }
+      /* aspetto che l'avvio dell'app sia finito: stessa schermata per due controlli di fila */
+      var ora = (window.NAV && NAV.corrente) || '';
+      if(ora !== ultima){ ultima = ora; stabile = 0; return; }
+      if(++stabile < 2) return;
+      clearInterval(giro);
+      try{ sessionStorage.removeItem('mc_autore'); }catch(e){}
+      var p = null;
+      try{ p = await MC.autori.perSlug(slug); }catch(e){}
+      if(!(p && p.nome_pubblico)) return;
+      apriProfiloAutore(p.nome_pubblico);
+      /* se l'avvio riporta alla Home senza che la persona abbia toccato nulla, riapro il profilo una volta */
+      var toccato = false;
+      document.addEventListener('pointerdown', function(){ toccato = true; }, { once:true, capture:true });
+      var controlli = 0;
+      var guardia = setInterval(function(){
+        controlli++;
+        if(toccato || controlli > 8){ clearInterval(guardia); return; }
+        if(NAV.corrente === 'home'){ clearInterval(guardia); apriProfiloAutore(p.nome_pubblico); }
+      }, 500);
+    }, 1000);
+  })();
+
+  /* ---------- Creator Ecosystem · passo 3: profilo, Segui, Chi segui ---------- */
+  var AUTORE_APERTO = null;   /* { nome, profilo, seguo } */
+
+  function scriviFollower(n){
+    var el = document.getElementById('autore-follower');
+    if(!el) return;
+    n = n || 0;
+    el.textContent = n > 0 ? (n + (n === 1 ? ' follower' : ' follower')) : '';
+  }
+
+  function scriviBottoneSegui(seguo){
+    var b = document.getElementById('autore-segui');
+    if(!b) return;
+    b.classList.toggle('on', !!seguo);
+    b.textContent = seguo ? 'Segui già' : 'Segui';
+  }
+
+  async function caricaProfiloCompletoAutore(nome){
+    var marca = { nome: nome, profilo: null, seguo: false };
+    AUTORE_APERTO = marca;
+    var b = document.getElementById('autore-segui'); if(b) b.style.display = 'none';
+    var tit = document.getElementById('autore-titolo'); if(tit){ tit.style.display = 'none'; tit.textContent = ''; }
+    var lk = document.getElementById('autore-link'); if(lk){ lk.style.display = 'none'; lk.innerHTML = ''; }
+    var et = document.getElementById('autore-etichetta'); if(et) et.textContent = 'VOCE MENTALCLASS';
+    var av = document.getElementById('autore-av'); if(av){ av.style.backgroundImage = ''; av.classList.add('p6-carica'); }
+    var cd = document.getElementById('autore-condividi'); if(cd) cd.style.display = 'none';
+    scriviFollower(0);
+    p6PreparaInvito();
+
+    var p = null;
+    try{ p = (window.MC && MC.autori && MC.autori.profilo) ? await MC.autori.profilo(nome) : null; }catch(e){ p = null; }
+    if(AUTORE_APERTO !== marca) return;   /* nel frattempo è stato aperto un altro autore */
+    if(av) av.classList.remove('p6-carica');
+    if(!p){ caricaBioAutore(nome); return; }   /* nessun profilo: come prima, solo la bio */
+    marca.profilo = p;
+
+    if(av && p.foto_url){
+      av.style.backgroundImage = 'url("' + String(p.foto_url).replace(/"/g, '%22') + '")';
+      av.style.backgroundSize = 'cover';
+      av.style.backgroundPosition = 'center';
+      av.textContent = '';
+      p6Ripeti(av, 'p6-foto');
+    }
+    if(cd && p.slug) cd.style.display = 'inline-flex';
+    if(et && p.founding) et.textContent = 'FOUNDING CREATOR';
+    if(tit && p.titolo){ tit.textContent = p.titolo; tit.style.display = 'block'; }
+    var bioEl = document.getElementById('autore-bio');
+    if(bioEl){
+      if(p.bio){ bioEl.textContent = p.bio; bioEl.style.display = 'block'; }
+      else caricaBioAutore(nome);
+    }
+    if(lk){
+      var html = '';
+      if(p.sito_url){
+        var sito = /^https?:\/\//i.test(p.sito_url) ? p.sito_url : 'https://' + p.sito_url;
+        html += '<a href="' + escapeHtml(sito) + '" target="_blank" rel="noopener">Sito ›</a>';
+      }
+      if(p.instagram){
+        var ig = String(p.instagram).trim();
+        var urlIg = /instagram\.com/i.test(ig) ? (/^https?:/i.test(ig) ? ig : 'https://' + ig)
+                  : 'https://www.instagram.com/' + ig.replace(/^@/, '') + '/';
+        html += '<a href="' + escapeHtml(urlIg) + '" target="_blank" rel="noopener">Instagram ›</a>';
+      }
+      if(html){ lk.innerHTML = html; lk.style.display = 'block'; }
+    }
+    scriviFollower(p.follower);
+    if(b){
+      b.style.display = 'inline-block';
+      scriviBottoneSegui(false);
+      try{
+        if(MC.utenteCorrente && MC.utenteCorrente()){
+          marca.seguo = await MC.autori.seguo(p.id);
+          if(AUTORE_APERTO === marca) scriviBottoneSegui(marca.seguo);
+        }
+      }catch(e){}
+    }
+  }
+
+  async function toggleSeguiAutore(){
+    var m = AUTORE_APERTO;
+    if(!m || !m.profilo) return;
+    if(!(MC.utenteCorrente && MC.utenteCorrente())){ toast('Accedi per seguire'); return; }
+    var prima = m.seguo;
+    m.seguo = !prima;
+    m.profilo.follower = Math.max(0, (m.profilo.follower || 0) + (m.seguo ? 1 : -1));
+    scriviBottoneSegui(m.seguo);
+    scriviFollower(m.profilo.follower);
+    p6Vibra();
+    p6Ripeti(document.getElementById('autore-segui'), 'p6-pop');
+    p6Ripeti(document.getElementById('autore-follower'), 'p6-su');
+    try{
+      if(m.seguo){
+        await MC.autori.segui(m.profilo.id);
+        toast('Ti avviseremo dei nuovi contenuti di ' + m.profilo.nome_pubblico);
+      } else {
+        await MC.autori.smettiDiSeguire(m.profilo.id);
+      }
+      mcProgrammaSeguiti();
+    }catch(e){
+      m.seguo = prima;
+      m.profilo.follower = Math.max(0, (m.profilo.follower || 0) + (prima ? 1 : -1));
+      scriviBottoneSegui(m.seguo);
+      scriviFollower(m.profilo.follower);
+      toast('Non riesco a salvare. Riprova tra poco.');
+    }
+  }
+
+  async function apriSeguiti(){
+    var bg = document.getElementById('seguiti-bg');
+    var lista = document.getElementById('seguiti-lista');
+    if(!bg || !lista) return;
+    bg.classList.add('show');
+    if(!(MC.utenteCorrente && MC.utenteCorrente())){
+      lista.innerHTML = '<p style="font-size:13px;color:var(--tx-mut);">Accedi per vedere chi segui.</p>';
+      return;
+    }
+    lista.innerHTML = '<p style="font-size:13px;color:var(--tx-mut);">Carico…</p>';
+    var el = [];
+    try{ el = await MC.autori.seguiti(); }catch(e){ el = []; }
+    if(!el.length){
+      lista.innerHTML = '<p style="font-size:13px;color:var(--tx-mut);line-height:1.6;">Non segui ancora nessuno. Apri il profilo di un autore e tocca <b>Segui</b>: ti avviseremo quando esce un suo nuovo contenuto.</p>';
+      return;
+    }
+    lista.innerHTML = el.map(function(c){
+      var avStile = c.foto_url ? ' style="background-image:url(&quot;' + escapeHtml(c.foto_url) + '&quot;)"' : '';
+      var iniz = c.foto_url ? '' : escapeHtml((c.nome_pubblico || '?').charAt(0));
+      return '<div class="seg-row" data-nome="' + escapeHtml(c.nome_pubblico) + '" onclick="chiudiSeguiti();apriProfiloAutore(this.getAttribute(\'data-nome\'))">' +
+        '<div class="seg-av"' + avStile + '>' + iniz + '</div>' +
+        '<div style="flex:1;min-width:0;"><b style="display:block;color:var(--cream);">' + escapeHtml(c.nome_pubblico) + '</b>' +
+        (c.titolo ? '<span style="font-size:12.5px;color:var(--tx-mut);">' + escapeHtml(c.titolo) + '</span>' : '') + '</div>' +
+        '<span style="color:var(--lime);">›</span></div>';
+    }).join('');
+  }
+
+  function chiudiSeguiti(){
+    var bg = document.getElementById('seguiti-bg');
+    if(bg) bg.classList.remove('show');
+  }
+
+  /* avvisi "nuovo contenuto" dei professionisti seguiti (solo app, notifiche interne) */
+  async function mcProgrammaSeguiti(){
+    try{
+      if(!(window.MCN && MCN.programmaSeguiti && eAppNativa())) return;
+      if(typeof state !== 'undefined' && state.notifNovita === false) return;
+      if(!(MC.utenteCorrente && MC.utenteCorrente())) return;
+      var seg = await MC.autori.seguiti();
+      var perId = {};
+      seg.forEach(function(c){ perId[c.id] = c.nome_pubblico; });
+      var el = [];
+      Object.keys(AUDIO_DB).forEach(function(k){
+        var a = AUDIO_DB[k];
+        if(a && a.creator_id && perId[a.creator_id] && mcInArrivo(a))
+          el.push({ titolo: a.titolo, data_uscita: a.data_uscita, tipo: 'audio', autore: perId[a.creator_id] });
+      });
+      (PERCORSI_DB || []).forEach(function(p){
+        if(p && p.creator_id && perId[p.creator_id] && mcInArrivo(p))
+          el.push({ titolo: p.titolo, data_uscita: p.data_uscita, tipo: 'percorso', autore: perId[p.creator_id] });
+      });
+      MCN.programmaSeguiti(el);
+    }catch(e){}
+  }
+
+  /* ---------- Creator Ecosystem · passo 4: area professionista ---------- */
+  var CR = { me:null, cat:[], sotto:[], inModifica:null, filePath:null, copPath:null, durata:null };
+  var CR_STATI = { bozza:'Bozza', inviato:'In revisione', da_correggere:'Da correggere', rifiutato:'Non approvato', pubblicato:'Pubblicato', sospeso:'Sospeso' };
+
+  async function mcControllaCreator(){
+    try{
+      var riga = document.getElementById('riga-creator');
+      if(!riga || !(window.MC && MC.creatore)) return;
+      var me = (MC.utenteCorrente && MC.utenteCorrente()) ? await MC.creatore.mio(true) : null;
+      riga.style.display = me ? 'flex' : 'none';
+      var dot = document.getElementById('riga-creator-dot');
+      if(dot) dot.style.display = (me && (await MC.creatore.novita()) > 0) ? 'inline-block' : 'none';
+    }catch(e){}
+  }
+
+  async function apriAreaCreator(){
+    var me = await MC.creatore.mio(true);
+    if(!me){ toast('Il tuo account non è abilitato come professionista'); mcControllaCreator(); return; }
+    CR.me = me;
+    document.getElementById('cr-ciao').textContent = 'Ciao ' + me.nome_pubblico;
+    goScreen('creator');
+    MC.creatore.segnaVisto();
+    var dot = document.getElementById('riga-creator-dot'); if(dot) dot.style.display = 'none';
+    creatorTab('lista');
+    try{
+      var c = await MC.creatore.categorie();
+      CR.cat = c.categorie; CR.sotto = c.sottocategorie;
+      document.getElementById('cr-cat').innerHTML = '<option value="">— scegli —</option>' +
+        CR.cat.map(function(x){ return '<option value="' + x.id + '">' + escapeHtml(x.nome) + '</option>'; }).join('');
+    }catch(e){}
+  }
+
+  function creatorTab(t){
+    document.querySelectorAll('#s-creator .cr-tab').forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-t') === t); });
+    document.querySelectorAll('#s-creator .cr-pane').forEach(function(p){ p.classList.toggle('on', p.id === 'cr-p-' + t); });
+    if(t === 'lista') caricaContenutiCreator();
+    if(t === 'profilo') riempiProfiloCreator();
+    if(t === 'stat') caricaStatisticheCreator();
+    try{ window.scrollTo(0, 0); }catch(e){}
+  }
+
+  /* ---------- passo 5: statistiche, inviti, card ---------- */
+  function crNum(v){ return (v === null || v === undefined) ? '—' : Number(v).toLocaleString('it-IT'); }
+
+  async function caricaStatisticheCreator(){
+    var box = document.getElementById('cr-stat-box');
+    box.innerHTML = '<div class="p6-sk" style="height:190px;margin-bottom:12px;"></div><div class="p6-sk" style="height:120px;"></div>';
+    try{
+      var pr = await MC.creatore.programma();
+      if(pr){
+        document.getElementById('cr-prog-card').style.display = 'block';
+        document.getElementById('cr-prog-bar').style.width = Math.max(0, Math.min(100, pr.avanzamento || 0)) + '%';
+        document.getElementById('cr-prog-msg').textContent = pr.messaggio || '';
+      }
+    }catch(e){}
+    caricaInvitoCreator();
+    var d;
+    try{ d = await MC.creatore.statistiche(30); }
+    catch(e){ box.innerHTML = '<div class="cr-card"><p class="cr-meta">Statistiche non disponibili in questo momento.</p></div>'; return; }
+    var t = d.totali || {};
+    var max = Math.max.apply(null, (d.serie || []).map(function(x){ return x.ascolti; }).concat([1]));
+    var barre = (d.serie || []).map(function(x){ return '<i title="' + x.giorno + ': ' + x.ascolti + '" style="height:' + Math.round(100 * x.ascolti / max) + '%"></i>'; }).join('');
+    var html =
+      '<div class="cr-card"><h4>Ultimi 30 giorni</h4>' +
+      (t.pochi ? '<p class="cr-meta" style="margin:0 0 10px;">Ancora pochi ascoltatori: alcuni numeri compaiono da ' + d.soglia + ' in su, per rispettare la privacy di chi ascolta.</p>' : '') +
+      '<div class="cr-kpi">' +
+        '<div><b>' + crNum(t.ascolti) + '</b><span>ascolti</span></div>' +
+        '<div><b>' + crNum(t.qualificati) + '</b><span>ascolti qualificati</span></div>' +
+        '<div><b>' + crNum(t.minuti) + '</b><span>minuti ascoltati</span></div>' +
+        '<div><b>' + crNum(t.ascoltatori) + '</b><span>ascoltatori</span></div>' +
+        '<div><b>' + crNum(d.follower) + '</b><span>follower (' + (d.nuovi_follower > 0 ? '+' + d.nuovi_follower : '0') + ' nel mese)</span></div>' +
+        '<div><b>' + (d.ritorno_pct === null || d.ritorno_pct === undefined ? '—' : d.ritorno_pct + '%') + '</b><span>tornano il giorno dopo</span></div>' +
+      '</div>' +
+      '<div class="cr-meta">Ascolti al giorno</div><div class="cr-barre">' + barre + '</div>' +
+      '<p class="cr-meta" style="margin:10px 0 0;">Un ascolto è qualificato quando la persona sente almeno metà dell\'audio, oppure 5 minuti. "Tornano il giorno dopo" compare da 20 ascoltatori.</p>' +
+      '</div>';
+    var c = d.contenuti || [];
+    html += '<div class="cr-card"><h4>Per contenuto</h4>' + (c.length ? c.map(function(x){
+      return '<div class="cr-riga"><span style="flex:1;">' + escapeHtml(x.titolo || '') + '</span>' +
+        (x.pochi ? '<span class="cr-meta">pochi dati</span>'
+          : '<span style="text-align:right;">' + crNum(x.qualificati) + ' qualificati · ' + crNum(x.completamento_pct) + '% completato</span>') + '</div>';
+    }).join('') : '<p class="cr-meta" style="margin:0;">Le statistiche compaiono quando hai contenuti pubblicati.</p>') + '</div>';
+    box.innerHTML = html;
+    p6AnimaStatistiche(box);
+    crPreparaCard();
+  }
+
+  async function caricaInvitoCreator(){
+    try{
+      var r = await MC.referral.riepilogo();
+      CR.invito = r.codice;
+      document.getElementById('cr-inv-num').textContent = (r.registrati !== undefined && r.registrati !== null) ? r.registrati : (r.validi || 0);
+      document.getElementById('cr-inv-link').textContent = (CR.me && CR.me.slug && MC.autori.linkProfilo) ? MC.autori.linkProfilo(CR.me.slug, r.codice) : (MC.referral.linkInvito ? MC.referral.linkInvito(r.codice) : r.codice);
+    }catch(e){}
+  }
+
+  async function condividiLinkCreator(){
+    if(!CR.invito){ toast('Link non ancora pronto, riprova tra un attimo'); return; }
+    p6Vibra();
+    var esito;
+    if(CR.me && CR.me.slug && MC.autori.linkProfilo){
+      esito = await p6CondividiLink(MC.autori.linkProfilo(CR.me.slug, CR.invito), CR.me.nome_pubblico + ' su MentalClass', 'Mi trovi su MentalClass: ascolta i miei contenuti.');
+    } else {
+      esito = await MC.referral.condividi(CR.invito, CR.me && CR.me.nome_pubblico);
+    }
+    if(esito === 'copiato') toast('🔗 Link copiato');
+    else if(esito === 'errore') toast('Non riesco a condividere');
+  }
+
+  /* la card si prepara prima, perché il telefono apre la condivisione solo subito dopo il tocco */
+  function crCaricaImmagine(url){
+    return new Promise(function(ok){
+      if(!url) return ok(null);
+      var img = new Image(); img.crossOrigin = 'anonymous';
+      img.onload = function(){ ok(img); }; img.onerror = function(){ ok(null); };
+      img.src = url + (url.indexOf('?') === -1 ? '?' : '&') + 'c=1';
+    });
+  }
+
+  function crTestoACapo(ctx, testo, x, y, larg, riga){
+    var parole = String(testo || '').split(' '), linea = '', righe = 0;
+    for(var i = 0; i < parole.length; i++){
+      var prova = linea ? linea + ' ' + parole[i] : parole[i];
+      if(ctx.measureText(prova).width > larg && linea){ ctx.fillText(linea, x, y); y += riga; linea = parole[i]; righe++; }
+      else linea = prova;
+    }
+    if(linea){ ctx.fillText(linea, x, y); righe++; }
+    return y + riga;
+  }
+
+  async function crPreparaCard(){
+    CR.card = null;
+    var me = CR.me; if(!me) return;
+    var W = 1080, H = 1350, c = document.createElement('canvas'); c.width = W; c.height = H;
+    var x = c.getContext('2d');
+    var g = x.createLinearGradient(0, 0, W, H);
+    g.addColorStop(0, '#000000'); g.addColorStop(0.55, '#275C64'); g.addColorStop(1, '#08444C');
+    x.fillStyle = g; x.fillRect(0, 0, W, H);
+    var foto = await crCaricaImmagine(me.foto_url);
+    var cx = W / 2, cy = 400, r = 190;
+    x.save(); x.beginPath(); x.arc(cx, cy, r, 0, Math.PI * 2); x.closePath();
+    if(foto){
+      x.clip();
+      var lato = Math.min(foto.width, foto.height);
+      x.drawImage(foto, (foto.width - lato) / 2, (foto.height - lato) / 2, lato, lato, cx - r, cy - r, r * 2, r * 2);
+    } else {
+      x.fillStyle = '#0e5b66'; x.fill();
+      x.fillStyle = '#C2E83E'; x.font = '800 170px Inter, Arial, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
+      x.fillText((me.nome_pubblico || '?').charAt(0).toUpperCase(), cx, cy + 6);
+    }
+    x.restore();
+    x.lineWidth = 8; x.strokeStyle = '#C2E83E'; x.beginPath(); x.arc(cx, cy, r + 10, 0, Math.PI * 2); x.stroke();
+    x.textAlign = 'center'; x.textBaseline = 'alphabetic';
+    x.fillStyle = '#C2E83E'; x.font = '800 30px Inter, Arial, sans-serif';
+    x.fillText(me.founding ? 'FOUNDING CREATOR' : 'CREATOR MENTALCLASS', cx, 690);
+    x.fillStyle = '#F1EDE2'; x.font = '800 78px Inter, Arial, sans-serif';
+    var y = crTestoACapo(x, me.nome_pubblico || '', cx, 790, 900, 86);
+    if(me.titolo){ x.font = '400 40px Inter, Arial, sans-serif'; x.fillStyle = 'rgba(241,237,226,.8)'; y = crTestoACapo(x, me.titolo, cx, y + 4, 880, 50); }
+    x.fillStyle = '#F1EDE2'; x.font = 'italic 600 58px "Playfair Display", Georgia, serif';
+    x.fillText('Mi trovi su MentalClass', cx, Math.max(y + 90, 1080));
+    x.fillStyle = 'rgba(241,237,226,.6)'; x.font = '600 32px Inter, Arial, sans-serif';
+    x.fillText('mentalclass.it', cx, 1250);
+    CR.card = await new Promise(function(ok){ c.toBlob(function(b){ ok(b); }, 'image/png'); });
+    try{
+      var img = document.getElementById('cr-anteprima-img'), box = document.getElementById('cr-anteprima-box');
+      if(img && CR.card){
+        if(img.dataset.url) URL.revokeObjectURL(img.dataset.url);
+        img.dataset.url = URL.createObjectURL(CR.card);
+        img.onload = function(){ img.style.display = 'block'; if(box) box.classList.remove('p6-sk'); p6Ripeti(img, 'p6-foto'); };
+        img.src = img.dataset.url;
+      }
+    }catch(e){}
+  }
+
+  function condividiCardCreator(){
+    if(!CR.card){ toast('Sto preparando la card, riprova tra un attimo'); crPreparaCard(); return; }
+    var link = (CR.me && CR.me.slug && MC.autori.linkProfilo) ? MC.autori.linkProfilo(CR.me.slug, CR.invito) : (CR.invito && MC.referral.linkInvito ? MC.referral.linkInvito(CR.invito) : 'mentalclass.it');
+    var file = null;
+    try{ file = new File([CR.card], 'mentalclass-card.png', { type:'image/png' }); }catch(e){}
+    if(file && navigator.share && navigator.canShare && navigator.canShare({ files:[file] })){
+      navigator.share({ files:[file], text:'Mi trovi su MentalClass: ' + link }).catch(function(e){ if(!(e && e.name === 'AbortError')) mcScaricaImmagine(CR.card); });
+      return;
+    }
+    mcScaricaImmagine(CR.card);
+  }
+
+  function crTipoCambiato(){
+    document.getElementById('cr-lezione').style.display = document.getElementById('cr-tipo').value === 'lezione' ? 'block' : 'none';
+  }
+
+  function crCategoriaCambiata(mantieni){
+    var cat = document.getElementById('cr-cat').value;
+    var el = CR.sotto.filter(function(x){ return String(x.categoria_id) === String(cat); });
+    document.getElementById('cr-sottocat').innerHTML = '<option value="">— nessuna —</option>' +
+      el.map(function(x){ return '<option value="' + x.id + '"' + (String(x.id) === String(mantieni || '') ? ' selected' : '') + '>' + escapeHtml(x.nome) + '</option>'; }).join('');
+  }
+
+  async function caricaContenutiCreator(){
+    var box = document.getElementById('cr-lista');
+    box.innerHTML = '<p class="cr-meta">Carico…</p>';
+    var el = await MC.creatore.elenco();
+    if(!el.length){
+      box.innerHTML = '<div class="cr-card"><h4>Ancora nessun contenuto</h4><p class="cr-meta" style="margin:0 0 12px;">Tocca "Nuovo contenuto" per preparare il primo.</p><button class="cr-btn lime" onclick="nuovoContenutoCreator()">Nuovo contenuto</button></div>';
+      return;
+    }
+    box.innerHTML = el.map(function(c){
+      var nota = (c.nota_revisione && (c.stato === 'da_correggere' || c.stato === 'rifiutato' || c.stato === 'sospeso'))
+        ? '<div class="cr-nota"><b>Nota della redazione:</b> ' + escapeHtml(c.nota_revisione) + '</div>' : '';
+      var azioni = '';
+      if(c.stato === 'bozza' || c.stato === 'da_correggere') azioni += '<button class="cr-btn lime" onclick="modificaContenutoCreator(\'' + c.id + '\')">' + (c.stato === 'bozza' ? 'Continua' : 'Correggi e reinvia') + '</button>';
+      if(c.stato === 'bozza') azioni += '<button class="cr-btn" onclick="eliminaBozzaCreator(\'' + c.id + '\')">Elimina</button>';
+      var quando = new Date(c.aggiornato_il).toLocaleDateString('it-IT', { day:'numeric', month:'short' });
+      return '<div class="cr-card">' +
+        '<div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start;"><h4>' + escapeHtml(c.titolo) + '</h4><span class="cr-stato ' + c.stato + '">' + (CR_STATI[c.stato] || c.stato) + '</span></div>' +
+        '<div class="cr-meta">' + (c.tipo === 'lezione' ? 'Lezione di percorso' : 'Audio singolo') + ' · aggiornato il ' + quando + (c.versione > 1 ? ' · versione ' + c.versione : '') + '</div>' +
+        nota + (azioni ? '<div class="cr-azioni">' + azioni + '</div>' : '') + '</div>';
+    }).join('');
+  }
+
+  function crPulisciForm(){
+    ['cr-titolo','cr-sottotitolo','cr-desc','cr-percorso','cr-giorno'].forEach(function(id){ document.getElementById(id).value = ''; });
+    document.getElementById('cr-tipo').value = 'audio';
+    document.getElementById('cr-cat').value = '';
+    crCategoriaCambiata();
+    crTipoCambiato();
+    ['cr-file','cr-cop'].forEach(function(id){ document.getElementById(id).value = ''; });
+    ['cr-d1','cr-d2','cr-d3'].forEach(function(id){ document.getElementById(id).checked = false; });
+    document.getElementById('cr-file-stato').textContent = '';
+    document.getElementById('cr-cop-stato').textContent = '';
+    document.getElementById('cr-form-msg').textContent = '';
+    document.getElementById('cr-form-nota').style.display = 'none';
+    CR.inModifica = null; CR.filePath = null; CR.copPath = null; CR.durata = null;
+  }
+
+  function nuovoContenutoCreator(){
+    crPulisciForm();
+    document.getElementById('cr-form-tit').textContent = 'Nuovo contenuto';
+    creatorTab('form');
+  }
+
+  async function modificaContenutoCreator(id){
+    var el = await MC.creatore.elenco();
+    var c = el.find(function(x){ return x.id === id; });
+    if(!c) return;
+    crPulisciForm();
+    CR.inModifica = c; CR.filePath = c.audio_path; CR.copPath = c.copertina_path; CR.durata = c.durata_sec;
+    document.getElementById('cr-form-tit').textContent = c.stato === 'da_correggere' ? 'Correggi e reinvia' : 'Continua la bozza';
+    document.getElementById('cr-tipo').value = c.tipo || 'audio'; crTipoCambiato();
+    document.getElementById('cr-titolo').value = c.titolo || '';
+    document.getElementById('cr-sottotitolo').value = c.sottotitolo || '';
+    document.getElementById('cr-desc').value = c.descrizione || '';
+    document.getElementById('cr-cat').value = c.categoria_id || ''; crCategoriaCambiata(c.sottocategoria_id);
+    document.getElementById('cr-percorso').value = c.percorso_proposto || '';
+    document.getElementById('cr-giorno').value = c.giorno_proposto || '';
+    document.getElementById('cr-file-stato').textContent = c.audio_path ? '✓ File audio già caricato. Scegline un altro solo per sostituirlo.' : '';
+    document.getElementById('cr-cop-stato').textContent = c.copertina_path ? '✓ Copertina già caricata.' : '';
+    if(c.stato === 'da_correggere' && c.nota_revisione){
+      var n = document.getElementById('cr-form-nota');
+      n.innerHTML = '<b>Nota della redazione:</b> ' + escapeHtml(c.nota_revisione);
+      n.style.display = 'block';
+    }
+    creatorTab('form');
+  }
+
+  function crDurataFile(file){
+    return new Promise(function(ok){
+      try{
+        var a = document.createElement('audio'), u = URL.createObjectURL(file), fatto = false;
+        var fine = function(v){ if(fatto) return; fatto = true; try{ URL.revokeObjectURL(u); }catch(e){} ok(v); };
+        a.preload = 'metadata';
+        a.onloadedmetadata = function(){ fine(isFinite(a.duration) && a.duration > 0 ? Math.round(a.duration) : null); };
+        a.onerror = function(){ fine(null); };
+        setTimeout(function(){ fine(null); }, 20000);
+        a.src = u;
+      }catch(e){ ok(null); }
+    });
+  }
+
+  async function salvaContenutoCreator(invia){
+    var msg = document.getElementById('cr-form-msg');
+    msg.style.color = '';
+    var titolo = document.getElementById('cr-titolo').value.trim();
+    if(!titolo){ msg.textContent = 'Scrivi il titolo.'; return; }
+    var fileA = document.getElementById('cr-file').files[0];
+    var fileC = document.getElementById('cr-cop').files[0];
+    if(invia && !fileA && !CR.filePath){ msg.textContent = 'Carica il file audio prima di inviare.'; return; }
+    if(invia && !(document.getElementById('cr-d1').checked && document.getElementById('cr-d2').checked && document.getElementById('cr-d3').checked)){
+      msg.textContent = 'Per inviare servono tutte e tre le dichiarazioni.'; return;
+    }
+    if(fileA && fileA.size > 200 * 1024 * 1024){ msg.textContent = 'Il file supera 200 MB: esportalo in MP3.'; return; }
+    try{
+      if(fileA){
+        msg.textContent = 'Carico il file audio…';
+        var vecchio = CR.filePath;
+        CR.durata = await crDurataFile(fileA);
+        CR.filePath = await MC.creatore.caricaFile(fileA);
+        document.getElementById('cr-file').value = '';
+        if(vecchio && vecchio !== CR.filePath) MC.creatore.rimuoviFile(vecchio);
+        document.getElementById('cr-file-stato').textContent = '✓ File audio caricato.';
+      }
+      if(fileC){
+        msg.textContent = 'Carico la copertina…';
+        var vecchiaC = CR.copPath;
+        CR.copPath = await MC.creatore.caricaFile(fileC);
+        document.getElementById('cr-cop').value = '';
+        if(vecchiaC && vecchiaC !== CR.copPath) MC.creatore.rimuoviFile(vecchiaC);
+        document.getElementById('cr-cop-stato').textContent = '✓ Copertina caricata.';
+      }
+      msg.textContent = invia ? 'Invio in revisione…' : 'Salvo la bozza…';
+      var id = await MC.creatore.salva({
+        id: CR.inModifica ? CR.inModifica.id : null,
+        tipo: document.getElementById('cr-tipo').value,
+        titolo: titolo,
+        sottotitolo: document.getElementById('cr-sottotitolo').value.trim(),
+        descrizione: document.getElementById('cr-desc').value.trim(),
+        categoria_id: document.getElementById('cr-cat').value,
+        sottocategoria_id: document.getElementById('cr-sottocat').value,
+        percorso_proposto: document.getElementById('cr-percorso').value.trim(),
+        giorno_proposto: document.getElementById('cr-giorno').value,
+        audio_path: CR.filePath, copertina_path: CR.copPath, durata_sec: CR.durata,
+        dich_originale: document.getElementById('cr-d1').checked,
+        dich_pubblicazione: document.getElementById('cr-d2').checked,
+        dich_non_clinico: document.getElementById('cr-d3').checked
+      }, invia);
+      if(!CR.inModifica) CR.inModifica = { id: id, stato: 'bozza' };
+      if(invia){
+        toast('Inviato in revisione: ti avvisiamo qui quando la redazione risponde');
+        crPulisciForm();
+        creatorTab('lista');
+      } else {
+        msg.style.color = 'var(--lime)';
+        msg.textContent = '✓ Bozza salvata.';
+      }
+    }catch(e){
+      msg.style.color = '#ffb39e';
+      msg.textContent = (e && e.message) ? e.message : 'Errore nel salvataggio. Riprova.';
+    }
+  }
+
+  async function eliminaBozzaCreator(id){
+    try{ await MC.creatore.eliminaBozza(id); toast('Bozza eliminata'); caricaContenutiCreator(); }
+    catch(e){ toast(e.message || 'Non riesco a eliminarla'); }
+  }
+
+  function riempiProfiloCreator(){
+    var me = CR.me || {};
+    document.getElementById('cr-prof-nome').textContent = me.nome_pubblico || 'Profilo';
+    document.getElementById('crp-titolo').value = me.titolo || '';
+    document.getElementById('crp-bio').value = me.bio || '';
+    document.getElementById('crp-sito').value = me.sito_url || '';
+    document.getElementById('crp-ig').value = me.instagram || '';
+    document.getElementById('crp-foto').value = '';
+    document.getElementById('crp-msg').textContent = '';
+  }
+
+  async function salvaProfiloCreator(){
+    var msg = document.getElementById('crp-msg');
+    msg.style.color = '';
+    msg.textContent = 'Salvo…';
+    try{
+      var ig = document.getElementById('crp-ig').value.trim();
+      if(ig && ig.charAt(0) !== '@' && ig.indexOf('instagram.com') === -1) ig = '@' + ig;
+      CR.me = await MC.creatore.aggiornaProfilo({
+        titolo: document.getElementById('crp-titolo').value.trim(),
+        bio: document.getElementById('crp-bio').value.trim(),
+        sito_url: document.getElementById('crp-sito').value.trim(),
+        instagram: ig
+      }, document.getElementById('crp-foto').files[0] || null);
+      riempiProfiloCreator();
+      msg.style.color = 'var(--lime)';
+      msg.textContent = '✓ Profilo aggiornato. Lo vedono tutti nella tua pagina autore.';
+    }catch(e){
+      msg.style.color = '#ffb39e';
+      msg.textContent = 'Non riesco a salvare: ' + ((e && e.message) || 'riprova');
     }
   }
 
@@ -9118,7 +9927,7 @@ document.addEventListener('DOMContentLoaded', function(){
       skel.classList.remove('show');
       document.querySelectorAll('.app-screen').forEach(function(s){ s.style.display='none'; });
       var el = document.getElementById('s-'+id);
-      if(el) el.style.display='block';
+      p6MostraSchermo(el, id);
     };
     document.querySelectorAll('.app-screen').forEach(function(s){ s.style.display='none'; });
     document.querySelectorAll('.navi button, .m-tabs button').forEach(function(b){
@@ -16703,5 +17512,66 @@ body.native #s-home .deck-foot{ justify-content:center !important; }
 })();
 
 </script>
+
+<style id="mc-passo6">
+.cr-anteprima{ display:flex; gap:14px; align-items:center; margin:14px 0 4px; padding:10px; border-radius:18px; background:rgba(0,0,0,.16); border:1px solid rgba(241,237,226,.08); cursor:pointer; transition:transform .18s cubic-bezier(.22,1,.36,1), background .2s; }
+.cr-anteprima:active{ transform:scale(.98); background:rgba(0,0,0,.24); }
+.cr-anteprima-box{ width:96px; aspect-ratio:1080/1350; border-radius:12px; overflow:hidden; flex-shrink:0; box-shadow:0 14px 30px -14px rgba(0,0,0,.75); }
+.cr-anteprima-box img{ width:100%; height:100%; object-fit:cover; display:block; }
+#cr-anteprima-img.p6-foto{ animation:p6Dissolvi .5s ease-out; }
+/* ===== Passo 6 · rifinitura: movimento, risposta al tocco, caricamenti ===== */
+@keyframes p6Entra{ from{ opacity:0; transform:translateY(10px); } to{ opacity:1; transform:none; } }
+@keyframes p6Pop{ 0%{ transform:scale(1); } 30%{ transform:scale(.86); } 65%{ transform:scale(1.08); } 100%{ transform:scale(1); } }
+@keyframes p6Anello{ from{ box-shadow:0 0 0 0 rgba(194,232,62,.6); } to{ box-shadow:0 0 0 16px rgba(194,232,62,0); } }
+@keyframes p6Su{ 0%{ transform:none; } 40%{ transform:translateY(-5px); color:var(--lime); } 100%{ transform:none; } }
+@keyframes p6Cresci{ from{ transform:scaleY(0); } }
+@keyframes p6Battito{ 0%{ box-shadow:0 0 0 0 rgba(194,232,62,.55); } 70%{ box-shadow:0 0 0 9px rgba(194,232,62,0); } 100%{ box-shadow:0 0 0 0 rgba(194,232,62,0); } }
+@keyframes p6Luce{ to{ background-position:-200% 0; } }
+@keyframes p6Dissolvi{ from{ opacity:0; filter:blur(6px); } to{ opacity:1; filter:none; } }
+
+/* cambio schermata: la nuova pagina sale e compare */
+.app-screen.p6-entra{ animation:p6Entra .34s cubic-bezier(.22,1,.36,1); }
+
+/* elenchi che compaiono uno dopo l'altro */
+.p6-cascata > *{ animation:p6Entra .45s cubic-bezier(.22,1,.36,1) both; }
+.p6-cascata > *:nth-child(2){ animation-delay:.04s; } .p6-cascata > *:nth-child(3){ animation-delay:.08s; }
+.p6-cascata > *:nth-child(4){ animation-delay:.12s; } .p6-cascata > *:nth-child(5){ animation-delay:.16s; }
+.p6-cascata > *:nth-child(6){ animation-delay:.2s; }  .p6-cascata > *:nth-child(n+7){ animation-delay:.24s; }
+
+/* risposta al tocco */
+.a-card, .seg-row, .set-row, .cr-btn, .cr-tab, .autore-link a, .btn-condividi-autore{ transition:transform .18s cubic-bezier(.22,1,.36,1), background .2s, box-shadow .2s, color .2s; }
+.a-card:active, .seg-row:active, .set-row:active{ transform:scale(.975); }
+.cr-btn:active, .cr-tab:active, .autore-link a:active, .btn-condividi-autore:active{ transform:scale(.94); }
+.seg-row:active{ background:rgba(241,237,226,.05); }
+
+/* Segui: rimbalzo, anello di luce, numero che sale */
+.btn-segui{ position:relative; transition:background .25s, color .25s, box-shadow .25s, transform .15s; }
+.btn-segui.p6-pop{ animation:p6Pop .42s cubic-bezier(.22,1,.36,1); }
+.btn-segui.p6-pop::after{ content:''; position:absolute; inset:0; border-radius:inherit; animation:p6Anello .6s ease-out; pointer-events:none; }
+#autore-follower{ display:inline-block; }
+#autore-follower.p6-su{ animation:p6Su .45s cubic-bezier(.22,1,.36,1); }
+.btn-condividi-autore{ width:40px; height:40px; border-radius:50%; border:none; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; background:rgba(241,237,226,.08); box-shadow:inset 0 0 0 1px rgba(241,237,226,.12); }
+.btn-condividi-autore svg{ width:17px; height:17px; fill:none; stroke:var(--cream); stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+
+/* foto del profilo: luce mentre carica, poi compare morbida */
+.autore-av.p6-carica{ background:linear-gradient(90deg, rgba(241,237,226,.06) 25%, rgba(241,237,226,.16) 50%, rgba(241,237,226,.06) 75%) !important; background-size:200% 100% !important; animation:p6Luce 1.2s linear infinite; color:transparent !important; }
+.autore-av.p6-foto{ animation:p6Dissolvi .5s ease-out; }
+
+/* area professionista */
+.cr-pane.on{ animation:p6Entra .3s cubic-bezier(.22,1,.36,1); }
+.cr-barre i{ transform-origin:bottom; animation:p6Cresci .7s cubic-bezier(.22,1,.36,1) both; }
+.cr-prog i{ transition:width 1.2s cubic-bezier(.22,1,.36,1); }
+.cr-kpi div{ animation:p6Entra .45s cubic-bezier(.22,1,.36,1) both; }
+.cr-kpi div:nth-child(2){ animation-delay:.05s; } .cr-kpi div:nth-child(3){ animation-delay:.1s; }
+.cr-kpi div:nth-child(4){ animation-delay:.15s; } .cr-kpi div:nth-child(5){ animation-delay:.2s; } .cr-kpi div:nth-child(6){ animation-delay:.25s; }
+.cr-dot{ animation:p6Battito 1.8s ease-out infinite; }
+.p6-sk{ background:linear-gradient(90deg, rgba(241,237,226,.06) 25%, rgba(241,237,226,.13) 50%, rgba(241,237,226,.06) 75%); background-size:200% 100%; animation:p6Luce 1.3s linear infinite; border-radius:16px; }
+
+@media (prefers-reduced-motion: reduce){
+  .app-screen.p6-entra, .p6-cascata > *, .btn-segui.p6-pop, .btn-segui.p6-pop::after, #autore-follower.p6-su,
+  .autore-av.p6-carica, .autore-av.p6-foto, .cr-pane.on, .cr-barre i, .cr-kpi div, .cr-dot, .p6-sk{ animation:none !important; }
+  .cr-prog i{ transition:none; }
+}
+</style>
 </body>
 </html>

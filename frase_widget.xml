@@ -1,44 +1,99 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!--
-  MentalClass · Layout del widget Android
-  Va in: android/app/src/main/res/layout/frase_widget.xml
-  Lo sfondo brand è definito in: res/drawable/widget_sfondo.xml
--->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:id="@+id/widget_radice"
     android:orientation="vertical"
     android:background="@drawable/widget_sfondo"
-    android:padding="16dp">
+    android:paddingLeft="16dp"
+    android:paddingRight="16dp"
+    android:paddingTop="14dp"
+    android:paddingBottom="14dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical">
+
+        <TextView
+            android:layout_width="16dp"
+            android:layout_height="16dp"
+            android:background="@drawable/widget_bollino"
+            android:gravity="center"
+            android:text="M"
+            android:textColor="#052c31"
+            android:textSize="9sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/widget_etichetta"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:layout_marginLeft="7dp"
+            android:text="FRASE DEL GIORNO"
+            android:textColor="#D9F1EDE2"
+            android:textSize="9sp"
+            android:textStyle="bold"
+            android:letterSpacing="0.12"
+            android:maxLines="1"
+            android:ellipsize="end" />
+
+        <TextView
+            android:id="@+id/widget_data"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text=""
+            android:textColor="#C2E83E"
+            android:textSize="9sp"
+            android:textStyle="bold"
+            android:letterSpacing="0.1" />
+    </LinearLayout>
 
     <TextView
+        android:id="@+id/widget_parola"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:visibility="gone"
+        android:textColor="#F1EDE2"
+        android:textSize="20sp"
+        android:textStyle="bold"
+        android:maxLines="1"
+        android:ellipsize="end" />
+
+    <TextView
+        android:id="@+id/widget_virgolette"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="MENTALCLASS"
+        android:layout_marginTop="4dp"
+        android:text="“"
         android:textColor="#C2E83E"
-        android:textSize="9sp"
+        android:textSize="30sp"
         android:textStyle="bold"
-        android:letterSpacing="0.15" />
+        android:includeFontPadding="false" />
 
     <TextView
         android:id="@+id/widget_frase"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
-        android:layout_marginTop="8dp"
         android:gravity="center_vertical"
-        android:text="La disciplina è la forma più alta di libertà."
+        android:text="Alleniamo la mente, un giorno alla volta."
         android:textColor="#F1EDE2"
-        android:textSize="15sp"
-        android:maxLines="4"
+        android:textSize="16sp"
+        android:textStyle="bold"
+        android:lineSpacingMultiplier="1.1"
+        android:maxLines="6"
         android:ellipsize="end" />
 
     <TextView
         android:id="@+id/widget_autore"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="4dp"
-        android:text=""
+        android:layout_marginTop="6dp"
+        android:text="mentalclass.it"
         android:textColor="#C2E83E"
         android:textSize="11sp"
         android:textStyle="bold" />

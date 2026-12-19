@@ -1705,6 +1705,16 @@ const MC = (function(){
     },
 
     /* passo 6: profilo dall'indirizzo pubblico (es. "sara-verdi") */
+    /* passo 9: tutti i professionisti visibili (per Instagram, stelle, ricerca) */
+    async elenco(){
+      if(!sb) return {};
+      const { data, error } = await sb.from('creator_pubblici').select('id, nome_pubblico, slug, instagram, foto_path, titolo, parole_chiave');
+      if(error || !data) return {};
+      const m = {};
+      data.forEach(function(c){ m[c.id] = c; m['n:' + String(c.nome_pubblico || '').toLowerCase()] = c; });
+      return m;
+    },
+
     async perSlug(slug){
       if(!slug || !sb) return null;
       const { data, error } = await sb.from('creator_pubblici').select('*').eq('slug', String(slug).toLowerCase()).maybeSingle();
@@ -1880,6 +1890,22 @@ const MC = (function(){
       return error ? null : data;
     },
 
+    /* passo 9: parole chiave del profilo, tipo e parole di un contenuto, requisito percorsi */
+    async paroleProfilo(parole){
+      const { data, error } = await sb.rpc('creator_parole_chiave', { p_parole: parole || [] });
+      if(error) throw error;
+      if(this._mio) this._mio.parole_chiave = data;
+      return data;
+    },
+    async extra(id, media, parole){
+      const { error } = await sb.rpc('creator_imposta_extra', { p_id: id, p_media: media || 'audio', p_parole: parole || [] });
+      if(error) throw error;
+    },
+    async requisitoPercorsi(){
+      const { data, error } = await sb.rpc('mio_requisito_percorsi');
+      return error ? null : data;
+    },
+
     /* passo 5: quante risposte della redazione non ho ancora visto */
     async novita(){
       const me = await this.mio(); if(!me) return 0;
@@ -1992,35 +2018,40 @@ const MC = (function(){
       if(el.duration && isFinite(el.duration)) sess.durata = el.duration;
     }
 
-    function collega(){
-      if(el) return;
-      el = document.getElementById('audio-vero');
-      if(!el) return;
-      el.addEventListener('play', function(){
+    /* passo 9: si aggancia al lettore audio e, quando serve, anche al video */
+    const agganciati = [];
+    function collega(nodo){
+      const n = nodo || document.getElementById('audio-vero');
+      if(!n || agganciati.indexOf(n) !== -1) return;
+      agganciati.push(n);
+      if(!el) el = n;
+      n.addEventListener('play', function(){
+        el = n;
         const id = audioCorrente();
         if(!id) return;
         if(!sess || sess.audioId !== id || sess.finita){ apri(id); }
         sess.ultimo = el.currentTime || 0;
         invia();   /* registra l'avvio */
       });
-      el.addEventListener('timeupdate', suTempo);
-      el.addEventListener('seeking', function(){ if(sess) sess.ultimo = null; });
-      el.addEventListener('pause', function(){ if(sess) sess.ultimo = null; invia(); });
-      el.addEventListener('ended', function(){
-        if(!sess) return;
+      n.addEventListener('timeupdate', function(){ if(el === n) suTempo(); });
+      n.addEventListener('seeking', function(){ if(el === n && sess) sess.ultimo = null; });
+      n.addEventListener('pause', function(){ if(el !== n) return; if(sess) sess.ultimo = null; invia(); });
+      n.addEventListener('ended', function(){
+        if(el !== n || !sess) return;
         sess.posMax = Math.max(sess.posMax, sess.durata || 0);
         sess.ultimo = null;
         sess.finita = true;   /* dopo l'ultimo invio, un nuovo ascolto sarà una nuova sessione */
         invia();
       });
+      if(agganciati.length > 1) return;
       document.addEventListener('visibilitychange', function(){ if(document.hidden) invia(); });
       window.addEventListener('pagehide', function(){ invia(); });
       timer = setInterval(function(){ if(sess) invia(); }, 15000);
     }
 
     if(typeof document !== 'undefined'){
-      if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', collega);
-      else setTimeout(collega, 0);
+      if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function(){ collega(); });
+      else setTimeout(function(){ collega(); }, 0);
     }
 
     return { collega, invia };
@@ -2111,6 +2142,34 @@ const MC = (function(){
     return { inizia, invia };
   })();
 
+  /* =====================================================================
+     PASSO 9 · RECENSIONI E NUMERI DELLE CARD
+     ===================================================================== */
+  const recensioni = {
+    async di(tipo, id){
+      if(!sb) return null;
+      const { data, error } = await sb.rpc('recensioni_di', { p_tipo: tipo, p_id: String(id), p_limite: 30 });
+      return error ? null : data;
+    },
+    async lascia(tipo, id, stelle, testo){
+      const { data, error } = await sb.rpc('lascia_recensione', { p_tipo: tipo, p_id: String(id), p_stelle: stelle, p_testo: testo || '' });
+      if(error) throw error;
+      return data;
+    }
+  };
+  const meta = {
+    _dati: null,
+    async carica(){
+      if(!sb) return null;
+      const { data, error } = await sb.rpc('meta_contenuti');
+      if(!error && data) this._dati = data;
+      return this._dati;
+    },
+    audio(id){ return (this._dati && this._dati.audio && this._dati.audio[id]) || null; },
+    percorso(id){ return (this._dati && this._dati.percorsi && this._dati.percorsi[id]) || null; },
+    creator(id){ return (this._dati && this._dati.creator && this._dati.creator[id]) || null; }
+  };
+
   /* ---------- interfaccia pubblica ---------- */
   return {
     init, client, utenteCorrente, profiloCorrente, caricaProfilo, abbonato,
@@ -2118,7 +2177,7 @@ const MC = (function(){
     assicuraSessioneEsterna: assicuraSessione,
     account, consensi, contenuti, audio, preferiti, magazine, feed,
     sfide, compagno, moderazione, diario, obiettivi, webinar, abbonamento, referral, statistiche, aspetto, promozioni,
-    autori, ascolti, creatore, letture
+    autori, ascolti, creatore, letture, recensioni, meta
   };
 })();
 
